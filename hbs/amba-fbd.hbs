@@ -38,10 +38,11 @@ namespace eval amba-fbd {
 
     set vhdlFilesDir [_getVhdlFilesDir {*}$args]
     if {$vhdlFilesDir != ""} {
-      hbs::AddDep vhdl::types::src
+      hbs::AddDep vhdl::types::arrays::src
+      hbs::AddDep vhdl::types::integer64::src
 
       if {"-shared-bus" in $args} {
-        hbs::AddDep vhdl::amba5::apb::shared-bus::src
+        hbs::AddDep vhdl::amba5::apb::shared_bus::src
       } else {
         hbs::AddDep vhdl::amba5::apb::crossbar::src
       }

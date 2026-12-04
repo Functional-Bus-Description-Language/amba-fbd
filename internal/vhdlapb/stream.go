@@ -29,7 +29,7 @@ func genStreamType(stream *fn.Stream, fmts *BlockEntityFormatters) {
 	// Downstream
 	for _, p := range stream.Params {
 		if p.IsArray {
-			s += fmt.Sprintf("  %s : slv_vector(%d downto 0)(%d downto 0);\n", p.Name, p.Count-1, p.Width-1)
+			s += fmt.Sprintf("  %s : sl_vector_2d_t(%d downto 0)(%d downto 0);\n", p.Name, p.Count-1, p.Width-1)
 		} else {
 			s += fmt.Sprintf("  %s : std_logic_vector(%d downto 0);\n", p.Name, p.Width-1)
 		}
@@ -38,7 +38,7 @@ func genStreamType(stream *fn.Stream, fmts *BlockEntityFormatters) {
 	// Upstream
 	for _, r := range stream.Returns {
 		if r.IsArray {
-			s += fmt.Sprintf("  %s : slv_vector(%d downto 0)(%d downto 0);\n", r.Name, r.Count-1, r.Width-1)
+			s += fmt.Sprintf("  %s : sl_vector_2d_t(%d downto 0)(%d downto 0);\n", r.Name, r.Count-1, r.Width-1)
 		} else {
 			s += fmt.Sprintf("  %s : std_logic_vector(%d downto 0);\n", r.Name, r.Width-1)
 		}

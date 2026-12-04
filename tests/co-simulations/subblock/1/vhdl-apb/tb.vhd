@@ -1,9 +1,5 @@
 library work;
   context work.cosim_context;
-  use work.cosim.all;
-
-library ltypes;
-  use ltypes.types.all;
 
 
 entity tb_cosim is
@@ -26,14 +22,16 @@ architecture test of tb_cosim is
   signal blk_req : requester_out_array_t(0 to 2);
   signal blk_com : completer_out_array_t(0 to 2);
 
-  signal x : slv_vector(0 to 2)(31 downto 0);
+  signal x : sl_vector_2d_t(0 to 2)(31 downto 0);
   signal sum : std_logic_vector(33 downto 0);
 
 begin
 
   clk <= not clk after 0.5 ns;
 
-  cosim_interface(G_SW_GW_FIFO_PATH, G_GW_SW_FIFO_PATH, clk, req, com);
+  cosim : entity work.cosim_interface
+    generic map (G_SW_GW_FIFO_PATH, G_GW_SW_FIFO_PATH)
+    port map (clk, req, com);
 
   main : entity amba_fbd.Main
   port map (

@@ -5,8 +5,8 @@ library ieee;
    use ieee.std_logic_1164.all;
    use ieee.numeric_std.all;
 
-library ltypes;
-   use ltypes.types.all;
+library types;
+   use types.integer64.all;
 
 
 package apb is

@@ -1,6 +1,5 @@
 library work;
   context work.cosim_context;
-  use work.cosim.all;
 
 
 entity tb_cosim is
@@ -33,7 +32,9 @@ begin
 
   clk <= not clk after 0.5 ns;
 
-  cosim_interface(G_SW_GW_FIFO_PATH, G_GW_SW_FIFO_PATH, clk, req, com);
+  cosim : entity work.cosim_interface
+    generic map (G_SW_GW_FIFO_PATH, G_GW_SW_FIFO_PATH)
+    port map (clk, req, com);
 
   main : entity amba_fbd.Main
   port map (

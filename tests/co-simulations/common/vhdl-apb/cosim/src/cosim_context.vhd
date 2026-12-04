@@ -6,8 +6,8 @@ context cosim_context is
   library amba5_apb;
     use amba5_apb.apb.all;
 
-  library ltypes;
-    use ltypes.types.all;
+  library types;
+    use types.arrays.all;
 
   library amba_fbd;
     use amba_fbd.apb;

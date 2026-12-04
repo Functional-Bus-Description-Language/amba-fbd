@@ -204,10 +204,10 @@ func genConsts(cc *cnst.Container, fmts *BlockEntityFormatters) {
 		s += ");\n"
 	}
 	for name, i := range cc.Ints {
-		s += fmt.Sprintf("constant %s : int64 := signed'(x\"%016x\");\n", name, i)
+		s += fmt.Sprintf("constant %s : int64_t := signed'(x\"%016x\");\n", name, i)
 	}
 	for name, list := range cc.IntLists {
-		s += fmt.Sprintf("constant %s : int64_vector(0 to %d) := (", name, len(list)-1)
+		s += fmt.Sprintf("constant %s : int64_array_t(0 to %d) := (", name, len(list)-1)
 		for i, v := range list {
 			s += fmt.Sprintf("%d => signed'(x\"%016x\"), ", i, v)
 		}

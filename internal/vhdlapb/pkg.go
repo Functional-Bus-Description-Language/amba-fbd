@@ -61,10 +61,10 @@ func genPkgsConsts(pkgsConsts map[string]*pkg.Package) string {
 			s += fmt.Sprintf("  %s : boolean_vector(0 to %d);\n", name, len(list)-1)
 		}
 		for name := range pkg.Consts.Ints {
-			s += fmt.Sprintf("  %s : int64;\n", name)
+			s += fmt.Sprintf("  %s : int64_t;\n", name)
 		}
 		for name, list := range pkg.Consts.IntLists {
-			s += fmt.Sprintf("  %s : int64_vector(0 to %d);\n", name, len(list)-1)
+			s += fmt.Sprintf("  %s : int64_array_t(0 to %d);\n", name, len(list)-1)
 		}
 		for name := range pkg.Consts.Strings {
 			s += fmt.Sprintf("  %s : string;\n", name)

@@ -1,6 +1,5 @@
 library work;
   context work.cosim_context;
-  use work.cosim.all;
 
 library amba_fbd;
   use amba_fbd.main_pkg.all;
@@ -18,7 +17,7 @@ architecture test of tb_cosim is
 
   signal clk : std_logic := '0';
 
-  signal sts : slv_vector(2 downto 0)(33 downto 0);
+  signal sts : sl_vector_2d_t(2 downto 0)(33 downto 0);
 
   signal req : requester_out_t;
   signal com : completer_out_t;
@@ -27,7 +26,9 @@ begin
 
    clk <= not clk after 0.5 ns;
 
-  cosim_interface(G_SW_GW_FIFO_PATH, G_GW_SW_FIFO_PATH, clk, req, com);
+  cosim : entity work.cosim_interface
+    generic map (G_SW_GW_FIFO_PATH, G_GW_SW_FIFO_PATH)
+    port map (clk, req, com);
 
   sts(0) <= std_logic_vector(S0(33 downto 0));
   sts(1) <= std_logic_vector(S1(33 downto 0));

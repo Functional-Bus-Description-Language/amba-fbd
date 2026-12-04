@@ -10,30 +10,24 @@ library amba5_apb;
   use amba5_apb.bfm;
 
 
-package cosim is
+entity cosim_interface is
+  generic (
+    read_fifo_path : string;
+    write_fifo_path : string;
+    bfm_config : bfm.config_t := bfm.DEFAULT_CONFIG
+  );
+  port (
+    clk : in std_logic;
+    req : out requester_out_t;
+    com : in completer_out_t
+  );
+end entity;
 
-  procedure cosim_interface (
-    constant read_fifo_path : string;
-    constant write_fifo_path : string;
-    signal clk : in std_logic;
-    signal req : inout requester_out_t;
-    signal com : in  completer_out_t;
-    constant bfm_config : bfm.config_t := bfm.DEFAULT_CONFIG
- );
 
-end package;
-
-
-package body cosim is
-
-  procedure cosim_interface (
-    constant read_fifo_path : string;
-    constant write_fifo_path : string;
-    signal clk : in std_logic;
-    signal req : inout requester_out_t;
-    signal com : in  completer_out_t;
-    constant bfm_config : bfm.config_t := bfm.DEFAULT_CONFIG
-  ) is
+architecture simulation of cosim_interface is
+  signal read_data : std_logic_vector(31 downto 0);
+begin
+  process is
     file wr_pipe : text;
     file rd_pipe : text;
 
@@ -70,9 +64,9 @@ package body cosim is
       when 'R' =>
         hread(rd_line, addr);
 
-        bfm.read(addr, req, com, clk, cfg => bfm_config);
+        bfm.read(addr, read_data, req, com, clk, cfg => bfm_config);
 
-        write(wr_line, to_string(com.rdata));
+        write(wr_line, to_string(read_data));
         writeline(wr_pipe, wr_line);
         flush(wr_pipe);
       when 'T' =>
@@ -101,6 +95,6 @@ package body cosim is
         report "cosim interface - unknown command: '" & code & "'" severity failure;
       end case;
     end loop;
-  end procedure;
-
-end package body;
+    wait;
+  end process;
+end architecture;

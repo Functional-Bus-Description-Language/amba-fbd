@@ -17,7 +17,7 @@ func genStatus(st *fn.Status, fmts *BlockEntityFormatters) {
 
 func genStatusArray(st *fn.Status, fmts *BlockEntityFormatters) {
 	fmts.EntityFunctionalPorts += fmt.Sprintf(
-		";\n  %s_i : in slv_vector(%d downto 0)(%d downto 0)",
+		";\n  %s_i : in sl_vector_2d_t(%d downto 0)(%d downto 0)",
 		st.Name, st.Count-1, st.Width-1,
 	)
 

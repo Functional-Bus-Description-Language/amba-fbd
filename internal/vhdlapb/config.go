@@ -17,7 +17,7 @@ func genConfig(cfg *fn.Config, fmts *BlockEntityFormatters) {
 
 func genConfigArray(cfg *fn.Config, fmts *BlockEntityFormatters) {
 	port := fmt.Sprintf(
-		";\n  %s_o : buffer slv_vector(%d downto 0)(%d downto 0)",
+		";\n  %s_o : buffer sl_vector_2d_t(%d downto 0)(%d downto 0)",
 		cfg.Name, cfg.Count-1, cfg.Width-1,
 	)
 	if cfg.InitValue != "" {
