@@ -1134,11 +1134,10 @@ def create_mock_returns(buf_iface, returns):
     It is useful to be used with returns proc or with upstram.
     """
     return_start_addr = returns[0]['Access']['StartAddr']
-    buf_size = 0
+    buf_size = returns[-1]['Access']['EndAddr'] - return_start_addr + 1
     rets = []
     for ret in returns:
         acs = ret['Access']
-        buf_size += acs['RegCount'] # TODO: Is it ok? What if multiple returns are placed in the same register?
         r = {}
         r['Name'] = ret['Name']
         # TODO: Add support for groups.

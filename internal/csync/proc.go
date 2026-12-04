@@ -161,15 +161,42 @@ func genProcReturnsAccessSingleRead(proc *fn.Proc, blk *fn.Block, cFmts *BlockCF
 	cFmts.Code += "\treturn 0;\n"
 }
 
-func genProcReturnsAccessBlockRead(p *fn.Proc, blk *fn.Block, cFmts *BlockCFormatters) {
-	panic("unimplemented")
-	/*
-		cFmts.Code += fmt.Sprintf(
-			"\t%s _rbuff[%d];\n", c.WidthToWriteType(blk.Width), p.ReturnsBufSize(),
-		)
-		cFmts.Code += fmt.Sprintf(
-			"\tconst int err = iface.readb(%d, _rbuff, %d);\n", p.ReturnsStartAddr(), p.ReturnsBufSize(),
-		)
-		cFmts.Code += "\tif (err)\n\t\t return err;\n"
-	*/
+func genProcReturnsAccessBlockRead(proc *fn.Proc, blk *fn.Block, cFmts *BlockCFormatters) {
+	startAddr := proc.ReturnsStartAddr()
+	addr := startAddr
+	if !args.CSync.OffsetAddr {
+		addr += blk.StartAddr()
+	}
+
+	// Rename local variable in case of conflict with return names
+	bufName, countName := "buf", "n"
+	for proc.HasFunctionality(bufName) || proc.HasFunctionality(countName) {
+		bufName += "_"
+		countName += "_"
+	}
+
+	bufSize := proc.ReturnsBufSize()
+	cFmts.Code += fmt.Sprintf("\t%s %s[%d];\n", c.WidthToWriteType(busWidth), bufName, bufSize)
+	cFmts.Code += fmt.Sprintf(
+		"\tconst int %s = iface->readb(iface, %d, %s, %d);\n",
+		countName, addr, bufName, bufSize,
+	)
+	cFmts.Code += fmt.Sprintf(`	if (%[1]s < 0)
+		return %[1]s;
+	if (%[1]s != %[2]d)
+		return -1;
+`, countName, bufSize)
+
+	for _, r := range proc.Returns {
+		switch acs := r.Access; acs.Type {
+		case "SingleOneReg":
+			cFmts.Code += fmt.Sprintf(
+				"\t*%s = (%s[%d] >> %d) & 0x%X;\n",
+				r.Name, bufName, acs.StartAddr-startAddr, acs.StartBit, c.MaskToValue(acs.StartBit, acs.EndBit),
+			)
+		default:
+			panic("unimplemented")
+		}
+	}
+	cFmts.Code += "\treturn 0;\n"
 }
