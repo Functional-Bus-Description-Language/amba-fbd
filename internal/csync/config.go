@@ -11,20 +11,52 @@ import (
 )
 
 func genConfig(cfg *fn.Config, blk *fn.Block, hFmts *BlockHFormatters, cFmts *BlockCFormatters) {
-	if cfg.IsArray {
-		panic("unimplemented")
-	} else {
-		genConfigSingle(cfg, blk, hFmts, cFmts)
-	}
-}
-
-func genConfigSingle(cfg *fn.Config, blk *fn.Block, hFmts *BlockHFormatters, cFmts *BlockCFormatters) {
 	switch cfg.Access.Type {
 	case "SingleOneReg":
 		genConfigSingleOneReg(cfg, blk, hFmts, cFmts)
+	case "SingleNRegs":
+		genConfigSingleNRegs(cfg, blk, hFmts, cFmts)
 	default:
 		panic("unimplemented")
 	}
+}
+
+func genConfigSingleNRegs(cfg *fn.Config, blk *fn.Block, h *BlockHFormatters, src *BlockCFormatters) {
+	if cfg.Width > 64 {
+		panic("unimplemented")
+	}
+	acs := cfg.Access
+	addr := acs.StartAddr
+	if !args.CSync.OffsetAddr {
+		addr += blk.StartAddr()
+	}
+
+	prefix := "int amba_fbd_" + h.BlockName + "_" + cfg.Name
+	typ := c.WidthToWriteType(cfg.Width).String()
+	read := prefix + "_read(amba_fbd_iface_t * const iface, " + typ + " * const data)"
+	write := prefix + "_write(amba_fbd_iface_t * const iface, const " + typ + " data)"
+	h.Code += fmt.Sprintf("\n%s;\n%s;\n", read, write)
+
+	// Access words in order so the final write commits an atomic config.
+	rd := fmt.Sprintf("\n%s\n{\n\t%s value = 0;\n\tuint%d_t word;\n\tint err;\n", read, typ, busWidth)
+	wr := fmt.Sprintf("\n%s\n{\n\tint err;\n", write)
+	bit := acs.StartBit
+	for shift := int64(0); shift < cfg.Width; addr++ {
+		width := min(acs.RegWidth-bit, cfg.Width-shift)
+		mask := utils.Uint64Mask(0, width-1)
+		rd += fmt.Sprintf(`	err = iface->read(iface, %d, &word);
+	if (err)
+		return err;
+	value |= (%s)((word >> %d) & 0x%x) << %d;
+`, addr, typ, bit, mask, shift)
+		wr += fmt.Sprintf(`	err = iface->write(iface, %d, ((data >> %d) & 0x%x) << %d);
+	if (err)
+		return err;
+`, addr, shift, mask, bit)
+		shift += width
+		bit = 0
+	}
+	src.Code += rd + "\t*data = value;\n\treturn 0;\n}\n" + wr + "\treturn 0;\n}\n"
 }
 
 func genConfigSingleOneReg(cfg *fn.Config, blk *fn.Block, hFmts *BlockHFormatters, cFmts *BlockCFormatters) {
