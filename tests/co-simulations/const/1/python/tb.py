@@ -1,37 +1,17 @@
-import sys
-import traceback
-
 import cosim
-import amba_fbd as fbd
 
 
-WRITE_FIFO_PATH = sys.argv[1]
-READ_FIFO_PATH = sys.argv[2]
-REG_JSON = sys.argv[3]
+def test(main, const, iface):
+    # The scalar status must expose the bus constant used by the HDL.
+    expected = main.C
+    got = main.st.read()
+    assert got == expected, f"got {got}, want {expected}"
 
-iface = cosim.Iface(WRITE_FIFO_PATH, READ_FIFO_PATH)
-
-try:
-    main, _ = fbd.generate(iface, REG_JSON)
-
-
-    print("\n\nTesting int constant")
-    print("Reading st register")
-    read = main.st.read()
-    assert read == main.C, f"read value {read} differs from constant value {main.C}"
+    # The status array must preserve the order of the bus constant list.
+    expected = main.CL
+    got = main.stl.read()
+    assert got == expected, f"got {got}, want {expected}"
 
 
-    print("\n\nTesting int list constants")
-    print("Reading stl register")
-    read = main.stl.read()
-    for i, v in enumerate(main.CL):
-        assert (
-            read[i] == v
-        ), f"read value {read[i]} differs from constant value {v}"
-
-
-    iface.end(0)
-
-except Exception as E:
-    iface.end(1)
-    print(traceback.format_exc())
+if __name__ == "__main__":
+    cosim.run(test)

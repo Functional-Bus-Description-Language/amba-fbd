@@ -1,62 +1,34 @@
-from random import randint
-import sys
-import traceback
+import random
 
 import cosim
-import amba_fbd as fbd
 
 
-WRITE_FIFO_PATH = sys.argv[1]
-READ_FIFO_PATH = sys.argv[2]
-REG_JSON = sys.argv[3]
-
-iface = cosim.Iface(WRITE_FIFO_PATH, READ_FIFO_PATH)
-
-try:
-    main, _ = fbd.generate(iface, REG_JSON)
-
-    print("\n\nList Test")
-    data = []
-    for _ in range(len(main.cfgs)):
-        data.append(randint(0, 2**main.cfgs.width - 1))
+def test(main, const, iface):
+    # A full write must preserve element order with four elements packed into each register.
+    count = len(main.cfgs)
+    maximum = 2**main.cfgs.width - 1
+    data = [random.randint(0, maximum) for _ in range(count)]
     main.cfgs.write(data)
-    rdata = main.cfgs.read()
-    assert rdata == data, f"invalid data read, got {rdata}, want {data}"
+    got = main.cfgs.read()
+    assert got == data, f"got {got}, want {data}"
 
-    # Clear data
-    data = [0 for _ in range(len(main.cfgs))]
-    main.cfgs.write(data)
+    # A sparse write must leave every unselected element at zero.
+    main.cfgs.write([0] * count)
+    updates = {0: 12, 3: 31}
+    main.cfgs.write(updates)
+    got = main.cfgs.read()
+    expected = [updates.get(i, 0) for i in range(count)]
+    assert got == expected, f"got {got}, want {expected}"
 
-    print("\n\nDictionary Test")
-    data = {0: 12, 3: 31}
-    main.cfgs.write(data)
-    rdata = main.cfgs.read()
-    for i in range(len(main.cfgs)):
-        if i in data:
-            assert rdata[i] == data[i], f"{i}: got {rdata[0]}, want {data[0]}"
-        else:
-            assert rdata[i] == 0, f"{i}: got {rdata[0]}, want 0"
-
-    # Clear data
-    data = [0 for _ in range(len(main.cfgs))]
-    main.cfgs.write(data)
-
-    print("\n\nOffset Test")
+    # Writing from index three must preserve the prefix and reach the last element.
+    main.cfgs.write([0] * count)
     offset = 3
-    data = []
-    for _ in range(len(main.cfgs) - offset):
-        data.append(randint(0, 2**main.cfgs.width - 1))
-
+    data = [random.randint(0, maximum) for _ in range(count - offset)]
     main.cfgs.write(data, offset)
-    rdata = main.cfgs.read()
-    for i in range(len(main.cfgs)):
-        if i < offset:
-            assert rdata[i] == 0, f"{i}: got {rdata[i]}, want 0"
-        else:
-            assert rdata[i] == data[i - offset], f"{i}: got {rdata[i]}, want {data[i - offset]}"
+    got = main.cfgs.read()
+    expected = [0] * offset + data
+    assert got == expected, f"got {got}, want {expected}"
 
-    iface.end(0)
 
-except Exception as E:
-    print(traceback.format_exc())
-    iface.end(1)
+if __name__ == "__main__":
+    cosim.run(test)

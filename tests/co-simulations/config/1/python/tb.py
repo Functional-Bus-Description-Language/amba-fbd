@@ -1,33 +1,15 @@
-import sys
 import random
 
 import cosim
-import amba_fbd as fbd
 
 
-WRITE_FIFO_PATH = sys.argv[1]
-READ_FIFO_PATH = sys.argv[2]
-REG_JSON = sys.argv[3]
+def test(main, const, iface):
+    # Force a nonzero upper word so a nonatomic read must include both registers.
+    value = random.randint(2**33, 2**48 - 1)
+    main.cfg.write(value)
+    got = main.cfg.read()
+    assert got == value, f"cfg: got {got}, want {value}"
 
-iface = cosim.Iface(WRITE_FIFO_PATH, READ_FIFO_PATH)
 
-try:
-    main, _ = fbd.generate(iface, REG_JSON)
-
-    val = random.randint(2 ** 33, 2 ** 48  - 1)
-
-    print(f"Generated random value: {val}")
-
-    print("writing cfg")
-    main.cfg.write(val)
-
-    print("Reading cfg")
-    read_val = main.cfg.read()
-    if read_val != val:
-        raise Exception(f"Read wrong value form cfg {read_val}")
-
-    iface.end(0)
-
-except Exception as E:
-    iface.end(1)
-    print(E)
+if __name__ == "__main__":
+    cosim.run(test)

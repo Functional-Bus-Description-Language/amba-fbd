@@ -1,4 +1,26 @@
 import os
+import sys
+
+
+def run(test):
+    """Run test(main, const, iface) and report its outcome to the simulator."""
+    if len(sys.argv) not in (4, 5):
+        raise SystemExit(f"Usage: {sys.argv[0]} WRITE_FIFO READ_FIFO REG_JSON [CONST_JSON]")
+
+    iface = Iface(sys.argv[1], sys.argv[2])
+    status = 1
+    try:
+        if not __debug__:
+            raise RuntimeError("Co-simulation tests require Python assertions to be enabled")
+
+        # Connect first so even a broken generated module fails the simulation.
+        import amba_fbd
+
+        main, const = amba_fbd.generate(iface, *sys.argv[3:])
+        test(main, const, iface)
+        status = 0
+    finally:
+        iface.end(status)
 
 
 class Iface:

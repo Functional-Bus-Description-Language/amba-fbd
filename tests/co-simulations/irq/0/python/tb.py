@@ -1,11 +1,7 @@
-import sys
-
-import amba_fbd
 import cosim
 
-iface = cosim.Iface(sys.argv[1], sys.argv[2])
-try:
-    main, _ = amba_fbd.generate(iface, sys.argv[3])
+
+def test(main, const, iface):
     # The unmasked IRQ has no software enable control.
     assert not hasattr(main, 'unmasked')
 
@@ -74,8 +70,7 @@ try:
         else:
             raise AssertionError(f"accepted invalid IRQ index {idx}")
         assert not main.events.is_enabled(0)
-except Exception:
-    iface.end(1)
-    raise
 
-iface.end(0)
+
+if __name__ == "__main__":
+    cosim.run(test)

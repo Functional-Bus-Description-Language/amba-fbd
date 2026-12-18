@@ -1,32 +1,13 @@
-import sys
-import traceback
-
 import cosim
-import amba_fbd as fbd
 
 
-WRITE_FIFO_PATH = sys.argv[1]
-READ_FIFO_PATH = sys.argv[2]
-REG_JSON = sys.argv[3]
-CONST_JSON = sys.argv[4]
-
-iface = cosim.Iface(WRITE_FIFO_PATH, READ_FIFO_PATH)
-
-try:
-    main, const = fbd.generate(iface, REG_JSON, CONST_JSON)
-
-    value = 2 ** const['main']['WIDTH'] - 1
-
-    print(f"Writing VALID_VALUE ({value}) to cfg register")
+def test(main, const, iface):
+    # All 66 bits must change atomically, including the two bits in the last word.
+    value = 2 ** const["main"]["WIDTH"] - 1
     main.cfg.write(value)
+    got = main.cfg.read()
+    assert got == value, f"cfg: got {got}, want {value}"
 
-    print("Reading cfg")
-    read_val = main.cfg.read()
-    if read_val != value:
-        raise Exception(f"Read wrong value form cfg {read_val}")
 
-    iface.end(0)
-
-except Exception as E:
-    print(traceback.format_exc())
-    iface.end(1)
+if __name__ == "__main__":
+    cosim.run(test)

@@ -11,7 +11,7 @@ LOGDIR="/tmp/amba-fbd/$CONTEXT/$ENTITY/c-sync/"
 FIFOSPATH="/tmp/amba-fbd/$CONTEXT/$ENTITY/"
 SRCDIR="../../../tests/co-simulations/$CONTEXT/$ENTITY/c-sync/"
 
-cp ${IFACEDIR}cosim_iface.* $BUILDDIR
+cp ${IFACEDIR}cosim*.{c,h} $BUILDDIR
 cp ${SRCDIR}* $BUILDDIR
 
 cd $BUILDDIR

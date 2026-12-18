@@ -1,121 +1,75 @@
-import sys
-import traceback
-
 import cosim
-import amba_fbd as fbd
 
 
-WRITE_FIFO_PATH = sys.argv[1]
-READ_FIFO_PATH = sys.argv[2]
-REG_JSON = sys.argv[3]
+def test(main, const, iface):
+    def check(expected):
+        # The mask register and its looped-back status must agree after each change.
+        mask = main.my_mask.read()
+        assert mask == expected, f"mask: got {mask:#x}, want {expected:#x}"
+        status = main.st.read()
+        assert status == expected, f"status: got {status:#x}, want {expected:#x}"
 
-iface = cosim.Iface(WRITE_FIFO_PATH, READ_FIFO_PATH)
-
-try:
-    main, _ = fbd.generate(iface, REG_JSON)
-
-    max_val = 2 ** main.WIDTH - 1
-
-    print("\ntesting set()")
-    print("\ntesting settting all bits")
+    # Setting all bits must stop at the seven-bit field boundary.
     main.my_mask.set()
-    got = main.my_mask.read()
-    assert got == max_val, f"got {got}, want {max_val}"
-    got = main.st.read()
-    assert got == max_val, f"got {got}, want {max_val}"
-    main.my_mask.set([])
-    print("\ntesting settting one bit")
-    main.my_mask.set(4)
-    got = main.my_mask.read()
-    assert got == 1 << 4, f"got {got}, want 4"
-    got = main.st.read()
-    assert got == 1 << 4, f"got {got}, want 4"
-    main.my_mask.set([])
-    print("\ntesting settting two bits")
-    main.my_mask.set([0, 2])
-    got = main.my_mask.read()
-    assert got == 5, f"got {got}, want 5"
-    got = main.st.read()
-    assert got == 5, f"got {got}, want 5"
-    main.my_mask.set([])
+    check(2**main.WIDTH - 1)
 
-    print("\n\ntesting clear()")
-    print("\ntesting clearing all bits")
+    # Starting with an empty mask, bit four alone represents 16.
+    main.my_mask.set([])
+    main.my_mask.set(4)
+    check(1 << 4)
+
+    # A list of bit indices must select exactly the requested positions.
+    main.my_mask.set([])
+    main.my_mask.set([0, 2])
+    check(0b0000101)
+
+    # Clearing the entire mask must leave no bits set.
+    main.my_mask.set([])
     main.my_mask.set()
     main.my_mask.clear()
-    got = main.my_mask.read()
-    assert got == 0, f"got {got}, want 0"
-    got = main.st.read()
-    assert got == 0, f"got {got}, want 0"
-    print("\ntesting clearing single bit")
+    check(0)
+
+    # Clearing the low bit must leave the six higher bits set.
     main.my_mask.set()
     main.my_mask.clear(0)
-    got = main.my_mask.read()
-    assert got == 0b1111110, f"got {got:#b}, want 0b1111110"
-    got = main.st.read()
-    assert got == 0b1111110, f"got {got:#b}, want 0b1111110"
-    print("\ntesting clearing two bits")
+    check(0b1111110)
+
+    # Clearing two nonadjacent bits must preserve the bits between them.
     main.my_mask.set()
     main.my_mask.clear([0, 3])
-    got = main.my_mask.read()
-    assert got == 0b1110110, f"got {got:#b}, want 0b1110110"
-    got = main.st.read()
-    assert got == 0b1110110, f"got {got:#b}, want 0b1110110"
+    check(0b1110110)
 
-    print("\n\ntesting toggle()")
+    # Toggling an empty mask must fill the field.
     main.my_mask.clear()
-    print("\ntesting toggle all bits")
     main.my_mask.toggle()
-    got = main.my_mask.read()
-    assert got == 0b1111111, f"got {got:#b}, want 0b1111111"
-    got = main.st.read()
-    assert got == 0b1111111, f"got {got:#b}, want 0b1111111"
-    print("\ntesting toggle one bit")
+    check(0b1111111)
+
+    # Toggling bit three must leave its neighbors set.
     main.my_mask.toggle(3)
-    got = main.my_mask.read()
-    assert got == 0b1110111, f"got {got:#b}, want 0b1110111"
-    got = main.st.read()
-    assert got == 0b1110111, f"got {got:#b}, want 0b1110111"
-    print("\ntesting toggle two bits")
+    check(0b1110111)
+
+    # Toggling two more bits must leave bit three clear.
     main.my_mask.toggle([1, 2])
-    got = main.my_mask.read()
-    assert got == 0b1110001, f"got {got:#b}, want 0b1110001"
-    got = main.st.read()
-    assert got == 0b1110001, f"got {got:#b}, want 0b1110001"
+    check(0b1110001)
 
-
-    print("\n\ntesting update_set()")
+    # Updating an empty mask with bit two must set only that bit.
     main.my_mask.clear()
-    print("\ntesting update set one bit")
     main.my_mask.update_set(2)
-    got = main.my_mask.read()
-    assert got == 0b0000100, f"got {got:#b}, want 0b0000100"
-    got = main.st.read()
-    assert got == 0b0000100, f"got {got:#b}, want 0b0000100"
-    print("\ntesting update set two bits")
-    main.my_mask.update_set([4 ,6])
-    got = main.my_mask.read()
-    assert got == 0b1010100, f"got {got:#b}, want 0b1010100"
-    got = main.st.read()
-    assert got == 0b1010100, f"got {got:#b}, want 0b1010100"
+    check(0b0000100)
 
-    print("\n\ntesting update_clear()")
+    # Adding bits four and six must preserve bit two.
+    main.my_mask.update_set([4, 6])
+    check(0b1010100)
+
+    # Clearing bit two by update must preserve the other six bits.
     main.my_mask.set()
-    print("\ntesting update clear one bit")
     main.my_mask.update_clear(2)
-    got = main.my_mask.read()
-    assert got == 0b1111011, f"got {got:#b}, want 0b1111011"
-    got = main.st.read()
-    assert got == 0b1111011, f"got {got:#b}, want 0b1111011"
-    print("\ntesting update clear two bits")
+    check(0b1111011)
+
+    # Clearing both endpoints must keep the earlier gap at bit two.
     main.my_mask.update_clear([0, 6])
-    got = main.my_mask.read()
-    assert got == 0b0111010, f"got {got:#b}, want 0b0111010"
-    got = main.st.read()
-    assert got == 0b0111010, f"got {got:#b}, want 0b0111010"
+    check(0b0111010)
 
-    iface.end(0)
 
-except Exception as E:
-    iface.end(1)
-    print(traceback.format_exc())
+if __name__ == "__main__":
+    cosim.run(test)

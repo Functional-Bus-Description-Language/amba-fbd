@@ -90,7 +90,7 @@ namespace eval utils {
     hbs::ExecInCoreDir "python3 ../$sw/tb.py \
       $swGwFifo $gwSwFifo \
       $regJsonFile $constJsonFile \
-      > $logDir/$hdl.log &"
+      >& $logDir/$hdl.log &"
   }
 
   proc compileAndRunC {ctx hdl sw} {
@@ -108,7 +108,7 @@ namespace eval utils {
     set gwSwFifo "/tmp/amba-fbd/$ctx/$hdl-to-$sw"
     set logDir "/tmp/amba-fbd/$ctx/tb-$sw"
 
-    exec ./tb $swGwFifo $gwSwFifo > $logDir/$hdl.log &
+    exec ./tb $swGwFifo $gwSwFifo >& $logDir/$hdl.log &
 
     cd $pwd
   }
