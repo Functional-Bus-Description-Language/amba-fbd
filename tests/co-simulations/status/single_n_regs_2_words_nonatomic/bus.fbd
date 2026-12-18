@@ -1,0 +1,6 @@
+# The HDL joins the fields at bit 30, so the upper field spans both words.
+# Each read must use the live input without storing a snapshot.
+main bus
+  lower config; width = 30
+  upper config; width = 20
+  st status; width = 50; atomic = false

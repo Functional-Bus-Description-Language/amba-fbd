@@ -1,4 +1,0 @@
-main bus
-  lower config; width = 30
-  upper config; width = 20
-  st status; width = 50; atomic = false

@@ -1,0 +1,5 @@
+# Four 7-bit elements fit in the first word.
+# The last word holds only indices 4 and 5.
+main bus
+  sts [6]status
+    width = 7

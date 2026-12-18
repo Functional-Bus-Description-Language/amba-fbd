@@ -1,0 +1,4 @@
+# Reading the low word captures both upper counters.
+# Reads in increasing address order must return the middle word and final byte from that same snapshot.
+main bus
+  st status; width = 72

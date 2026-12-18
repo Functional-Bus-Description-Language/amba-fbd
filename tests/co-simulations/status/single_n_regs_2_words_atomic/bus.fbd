@@ -1,0 +1,4 @@
+# Reading the low word captures the changing upper byte.
+# The next word must return that snapshot even as the counter continues to decrement.
+main bus
+  st status; width = 40

@@ -1,0 +1,5 @@
+# All four elements share one word.
+# The unused upper 12 bits must be ignored.
+main bus
+  sts [4]status
+    width = 5

@@ -1,0 +1,5 @@
+# Four 8-bit elements fill each 32-bit word.
+# Index 4 starts the second word.
+main bus
+  sts [8]status
+    width = 8

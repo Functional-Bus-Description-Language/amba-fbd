@@ -1,0 +1,4 @@
+# Two 17-bit elements cannot share a 32-bit word, so each index selects a separate word.
+main bus
+  sts [9]status
+    width = 17
