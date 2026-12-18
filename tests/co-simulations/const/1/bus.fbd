@@ -1,5 +1,0 @@
-main bus
-  const C = 11
-  const CL = [17, 123]
-  st status; width = C
-  stl [2]status; width = 8

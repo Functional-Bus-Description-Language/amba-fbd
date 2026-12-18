@@ -1,0 +1,8 @@
+# Python exposes constants declared in the main package through const["main"].
+# The HDL must expose the same scalar value and preserve the order of the list elements.
+const C = 11
+const CL = [17, 123]
+
+main bus
+  st status; width = C
+  stl [2]status; width = 8
