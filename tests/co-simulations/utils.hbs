@@ -9,6 +9,38 @@ namespace eval utils {
     return [regsub {\-} [lindex [split $ns ::] end] /]
   }
 
+  # Each target is a software name optionally followed by HDL generic
+  # name/value pairs. Extra generator arguments apply to all targets.
+  proc registerCosim {targets args} {
+    set ns [uplevel 1 {namespace current}]
+    set ctx [ctxName $ns]
+    set hdl [hdlName $ns]
+
+    foreach target $targets {
+      set sw [lindex $target 0]
+      set generics [lrange $target 1 end]
+      proc ${ns}::tb-$sw {} [list hbs::utils::runCosim $ctx $hdl $sw $generics {*}$args]
+    }
+
+    # HBS discovers target procedures in its caller's namespace.
+    uplevel 1 {hbs::Register}
+  }
+
+  proc runCosim {ctx hdl sw generics args} {
+    setupHdl $ctx $hdl $sw {*}$args
+    dict for {name value} $generics {
+      hbs::SetGeneric $name $value
+    }
+
+    switch -- $sw {
+      python { runPython $ctx $hdl $sw }
+      c-sync { compileAndRunC $ctx $hdl $sw }
+      default { error "unsupported co-simulation target '$sw'" }
+    }
+
+    hbs::Run
+  }
+
   # args are extra arguments forwarded to the amba-fbd call.
   proc setupHdl {ctx hdl sw args} {
     hbs::SetTool "nvc"
