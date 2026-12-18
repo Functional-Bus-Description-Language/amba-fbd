@@ -22,6 +22,8 @@ github.com/Functional-Bus-Description-Language/go-fbdl v0.0.0-20261002100507-39a
 github.com/Functional-Bus-Description-Language/go-fbdl v0.0.0-20261002100507-39a6dc0fbd8d/go.mod h1:YvjFJqUUWMjBbVmOGwC525/IdmIxcOQFPT+ksMcMG0M=
 github.com/Functional-Bus-Description-Language/go-fbdl v0.0.0-20261004115841-01d73adef01b h1:ff8BAA1awMHyjuVI0wt7flGuFnygFRoe695aF/dk2tQ=
 github.com/Functional-Bus-Description-Language/go-fbdl v0.0.0-20261004115841-01d73adef01b/go.mod h1:YvjFJqUUWMjBbVmOGwC525/IdmIxcOQFPT+ksMcMG0M=
+github.com/Functional-Bus-Description-Language/go-fbdl v0.0.0-20261218105320-e461d1553f2e h1:Ft9wbEKN9Sndzox4SuwFStORpu/YO8G5Y6BXtl773J4=
+github.com/Functional-Bus-Description-Language/go-fbdl v0.0.0-20261218105320-e461d1553f2e/go.mod h1:YvjFJqUUWMjBbVmOGwC525/IdmIxcOQFPT+ksMcMG0M=
 github.com/mattn/go-isatty v0.0.20 h1:xfD0iDuEKnDkl03q4limB+vH+GxLEtL/jb4xVJSWWEY=
 github.com/mattn/go-isatty v0.0.20/go.mod h1:W+V8PltTTMOvKvAeJH7IuucS94S2C6jfK/D7dTCTo3Y=
 github.com/mattn/go-isatty v0.0.24 h1:tGZZoVgT/KiqK1c8ocVLeDS8BSWMRd47J3Lbz7vsReI=
@@ -53,3 +55,5 @@ golang.org/x/sys v0.40.0 h1:DBZZqJ2Rkml6QMQsZywtnjnnGvHza6BTfYFWY9kjEWQ=
 golang.org/x/sys v0.40.0/go.mod h1:OgkHotnGiDImocRcuBABYBEXf8A9a87e/uXjp9XT3ks=
 golang.org/x/sys v0.48.0 h1:bbX/i/6MgT9BVLM9RT1thmxL04yeTAhbEz4SyadbXoo=
 golang.org/x/sys v0.48.0/go.mod h1:hNLxWAXmnKAxqDtdwIYC4bM9oQPEecfsnNMuSxOs3og=
+golang.org/x/sys v0.51.0 h1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s=
+golang.org/x/sys v0.51.0/go.mod h1:hNLxWAXmnKAxqDtdwIYC4bM9oQPEecfsnNMuSxOs3og=
