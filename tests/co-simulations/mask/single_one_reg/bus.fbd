@@ -1,0 +1,6 @@
+# The seven-bit mask fits in one 32-bit word.
+# The status input mirrors the mask output, so both reads must agree after each change.
+main bus
+  const WIDTH = 7
+  my_mask mask; width = WIDTH
+  st status; width = WIDTH

@@ -1,0 +1,6 @@
+# The first write buffers the low 32 bits of the mask.
+# Writing the upper eight bits commits the entire 40-bit mask at once.
+main bus
+  const WIDTH = 40
+  my_mask mask; width = WIDTH
+  st status; width = WIDTH
