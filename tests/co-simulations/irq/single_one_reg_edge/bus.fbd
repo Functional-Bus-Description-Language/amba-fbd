@@ -1,0 +1,13 @@
+# A single enable bit controls the alarm while the unmasked IRQ provides a reference.
+# Enabling the alarm with its input already high must not replay a missed edge.
+main bus
+  type irq_t irq; in-trigger = "Edge"; out-trigger = "Edge"
+  alarm irq_t; add-enable = true; enable-init-value = 1
+  unmasked irq_t
+
+  alarm_trigger config; width = 1
+  unmasked_trigger config; width = 1
+
+  type cnt_t status; width = 10
+  alarm_cnt cnt_t
+  unmasked_cnt cnt_t
