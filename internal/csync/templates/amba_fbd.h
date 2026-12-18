@@ -7,6 +7,7 @@
 #if defined(__KERNEL__) && defined(__linux__)
 	#include <linux/types.h>
 #else
+	#include <stdbool.h>
 	#include <stddef.h>
 	#include <stdint.h>
 #endif

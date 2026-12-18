@@ -56,6 +56,9 @@ type BlockEntityFormatters struct {
 	StreamsStrobesClear string
 	StreamsStrobesSet   string
 
+	EdgeIRQs       []edgeIRQ // Irqs with Edge out-trigger
+	IRQEnableReset string    // Reset assignments for IRQ enable bits with an explicit enable-reset-value.
+
 	DefaultValues string
 
 	CombinationalProcesses string
@@ -80,7 +83,7 @@ func genBlock(blk utils.Block, wg *sync.WaitGroup) {
 		RegistersAccess:      make(RegisterMap),
 	}
 
-	addrBitsCount := int(math.Ceil(math.Log2(float64(blk.Block.Sizes.Aligned))))
+	addrBitsCount := int(math.Ceil(math.Log2(float64(max(1, blk.Block.Sizes.Aligned)))))
 
 	mask := 0
 	if len(blk.Block.Subblocks) > 0 {
@@ -91,6 +94,10 @@ func genBlock(blk utils.Block, wg *sync.WaitGroup) {
 	genConsts(&blk.Block.Consts, &fmts)
 
 	for _, sb := range blk.Block.Subblocks {
+		// A block containing only edge IRQs without enables has no APB addresses.
+		if sb.Sizes.Aligned == 0 {
+			continue
+		}
 		genSubblock(sb, blk.Block.StartAddr(), addrBitsCount, &fmts)
 	}
 
@@ -116,6 +123,12 @@ func genBlock(blk utils.Block, wg *sync.WaitGroup) {
 
 	for _, mask := range blk.Block.Masks {
 		genMask(mask, &fmts)
+	}
+
+	for _, irq := range blk.Block.Irqs {
+		if irq.OutTrigger == "Edge" {
+			genEdgeIRQ(irq, &fmts)
+		}
 	}
 
 	filePath := path.Join(args.VhdlApb.Path, (blk.Name + ".vhd"))

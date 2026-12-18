@@ -55,6 +55,12 @@ func genBlock(b utils.Block, wg *sync.WaitGroup) {
 		genConfig(cfg, b.Block, &hFmts, &cFmts)
 	}
 
+	for _, irq := range b.Block.Irqs {
+		if irq.OutTrigger == "Edge" && irq.AddEnable {
+			genIRQEnable(irq, b.Block, &hFmts, &cFmts)
+		}
+	}
+
 	for _, proc := range b.Block.Procs {
 		genProc(proc, b.Block, &hFmts, &cFmts)
 	}

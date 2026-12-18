@@ -38,15 +38,27 @@ library work;
   use work.apb.all;
   use work.{{.EntityName}}_pkg.all;
 
-{{ if or (gt .MasterCount 1) (gt .SubblockCount 0) }}
+{{ $sync_addr_decode := or (gt .MasterCount 1) (gt .SubblockCount 0) -}}
+{{ if $sync_addr_decode }}
 -- The SYNC_ADDR_DECODING generic determines whether the address decoder should be synchronized
 -- to the clock edge. If not synchronized, the whole transaction is shorter by one clock
 -- cycle (lower latency). However, in case of multiple requesters and completers, there might
--- be timing closure problems.{{ end }}
-entity {{.EntityName}} is{{ if or (gt .MasterCount 1) (gt .SubblockCount 0) }}
+-- be timing closure problems.
+{{- end }}
+{{- if .EdgeIRQs }}
+-- Set COMBINATIONAL_IRQS to true to remove the output register of each IRQ.
+{{- end }}
+entity {{.EntityName}} is
+{{- if or $sync_addr_decode .EdgeIRQs }}
 generic (
-  SYNC_ADDR_DECODING : boolean := true
-);{{ end }}
+{{- if $sync_addr_decode }}
+  SYNC_ADDR_DECODING : boolean := true{{ if .EdgeIRQs }};{{ end }}
+{{- end }}
+{{- if .EdgeIRQs }}
+  COMBINATIONAL_IRQS : boolean := false
+{{- end }}
+);
+{{- end }}
 port (
   clk_i : in std_logic;
   rst_i : in std_logic;
@@ -67,7 +79,7 @@ signal apb_com : apb.completer_out_t;
 {{.SignalDeclarations}}
 begin
 
-{{ if and (eq .MasterCount 1) (eq .SubblockCount 0) }}
+{{ if not $sync_addr_decode }}
 apb_req <= apb_coms_i(0);
 apb_coms_o(0) <= apb_com;
 {{ else }}
@@ -89,10 +101,10 @@ generic map (
 );
 {{ end }}
 
-register_access : process (clk_i) is
+register_access : process (clk_i) is{{ if .RegCount }}
 
 -- Internal register address, not byte address.
-variable addr : natural range 0 to {{.RegCount}} - 1;
+variable addr : natural range 0 to {{.RegCount}} - 1;{{ end }}
 
 begin
 
@@ -111,7 +123,7 @@ transfer : if apb_req.selx = '1' then
 {{ if gt .InternalAddrBitCount 0 }}
   -- Shift by 2 bits because of byte addressing.
   addr := to_integer(unsigned(apb_req.addr({{.InternalAddrBitCount}} - 1 + 2 downto 2)));
-{{ else }}
+{{ else if .RegCount }}
   -- There is only one register in the block, fix address to 0.
   addr := 0;
 {{ end }}
@@ -137,13 +149,33 @@ transfer : if apb_req.selx = '1' then
 end if transfer;
 
 if rst_i = '1' then
-  apb_com.slverr <= '0';
+  apb_com.slverr <= '0';{{.IRQEnableReset}}
 end if;
 end if;
 end process register_access;
 
+--
+-- Interrupts
+--
+{{ range .EdgeIRQs }}
+{{.Name}}_irq : block
+  signal prev, pulse, pulse_q : {{.SignalType}};
+begin
+  pulse <= {{.Name}}_i and not prev{{if .AddEnable}} and {{.Name}}_enable{{end}} when rst_i = '0' else {{.Zero}};
+  {{.Name}}_o <= pulse when COMBINATIONAL_IRQS else pulse_q;
 
+  process (clk_i) is
+  begin
+    if rising_edge(clk_i) then
+      prev <= {{.Name}}_i;
+      pulse_q <= pulse;
+    end if;
+  end process;
+end block;
+{{ end }}
+--
 -- Combinational processes
+--
 {{.CombinationalProcesses}}
 
 end architecture;

@@ -1,0 +1,14 @@
+main bus
+  type irq_t irq; in-trigger = "Edge"; out-trigger = "Edge"
+  alarm irq_t; add-enable = true; enable-init-value = 1
+  events [33]irq_t; add-enable = true; enable-init-value = 0
+  unmasked irq_t
+
+  alarm_trigger config; width = 1
+  events_trigger config; width = 33
+  unmasked_trigger config; width = 1
+
+  type cnt_t status; width = 10
+  alarm_cnt cnt_t
+  events_cnt [33]cnt_t
+  unmasked_cnt cnt_t

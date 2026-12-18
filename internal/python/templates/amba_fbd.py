@@ -208,6 +208,10 @@ class Block:
         [setattr(self, name, s) for name, s in gen_statics(iface,  blk['Statics'], blk_addr).items()]
         [setattr(self, name, s) for name, s in gen_statuses(iface,  blk['Statuses'], blk_addr).items()]
         [setattr(self, name, s) for name, s in gen_streams(iface,  blk['Streams'], blk_addr).items()]
+        for irq in blk.get('Irqs') or []:
+            if irq['OutTrigger'] == 'Edge' and irq['AddEnable']:
+                cls = EdgeIrqArray if irq['IsArray'] else EdgeIrq
+                setattr(self, irq['Name'], cls(iface, irq, blk_addr))
 
 
 class Bus(Block):
@@ -608,6 +612,51 @@ class ConfigArrayNInReg(StatusArrayNInReg):
 class ConfigArrayNInRegMInEndReg(ConfigArrayNInReg):
     def __init__(self, iface, config, blk_addr):
         super().__init__(iface, config, blk_addr)
+
+#
+# IRQs
+#
+
+class EdgeIrq:
+    def __init__(self, iface, irq, blk_addr):
+        self._enable = ConfigSingleOneReg(iface, {'Access': irq['EnableAccess']}, blk_addr)
+
+    def enable(self):
+        self._enable.write(1)
+
+    def disable(self):
+        self._enable.write(0)
+
+    def is_enabled(self):
+        return bool(self._enable.read())
+
+
+class EdgeIrqArray:
+    """Enable or disable one index or a list of indices, updating each word once."""
+
+    def __init__(self, iface, irq, blk_addr):
+        # One-bit items never straddle registers.
+        self._enable = ConfigArrayNInReg(iface, {'Access': irq['EnableAccess']}, blk_addr)
+
+    def _index(self, idx):
+        if type(idx) is not int:
+            raise TypeError("IRQ index must be an integer")
+        if not 0 <= idx < len(self._enable):
+            raise IndexError(f"IRQ index out of range: {idx}")
+        return idx
+
+    def _update(self, idx, value):
+        indices = [idx] if isinstance(idx, int) else idx
+        self._enable.write({self._index(i): value for i in indices})
+
+    def enable(self, idx):
+        self._update(idx, 1)
+
+    def disable(self, idx):
+        self._update(idx, 0)
+
+    def is_enabled(self, idx):
+        return bool(self._enable.read(self._index(idx)))
 
 #
 # Masks
