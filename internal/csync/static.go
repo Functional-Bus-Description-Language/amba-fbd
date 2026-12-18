@@ -12,14 +12,6 @@ import (
 )
 
 func genStatic(st *fn.Static, blk *fn.Block, hFmts *BlockHFormatters, cFmts *BlockCFormatters) {
-	if st.IsArray {
-		panic("unimplemented")
-	} else {
-		genStaticSingle(st, blk, hFmts, cFmts)
-	}
-}
-
-func genStaticSingle(st *fn.Static, blk *fn.Block, hFmts *BlockHFormatters, cFmts *BlockCFormatters) {
 	switch st.Access.Type {
 	case "SingleOneReg":
 		genStaticSingleOneReg(st, blk, hFmts, cFmts)
