@@ -1,5 +1,0 @@
-main bus
-  add proc
-    s param; width = 16
-    c param; width = 40
-  result status; width = 56; atomic = false

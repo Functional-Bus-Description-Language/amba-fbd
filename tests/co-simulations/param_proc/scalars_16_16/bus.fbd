@@ -1,0 +1,10 @@
+# Both 16-bit parameters use SingleOneReg access and share one 32-bit word.
+# The 17-bit result preserves the carry from adding the two parameters.
+main bus
+  add proc
+    a param
+      width = 16
+    b param
+      width = 16
+  result status
+    width = 17

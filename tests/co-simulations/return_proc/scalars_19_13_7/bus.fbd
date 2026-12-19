@@ -1,0 +1,14 @@
+# All three returns use SingleOneReg access.
+# The 19-bit and 13-bit returns fill the first word and the 7-bit return occupies the second.
+# Reading both words must produce exactly one exit pulse per call.
+main bus
+  c1 config; width = 19
+  c2 config; width = 13
+  c3 config; width = 7
+
+  p proc
+    r1 return; width = 19
+    r2 return; width = 13
+    r3 return; width = 7
+
+  exit_cnt status; width = 4

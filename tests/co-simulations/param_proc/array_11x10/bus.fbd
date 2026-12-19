@@ -1,0 +1,6 @@
+# ArrayNRegs access packs eleven 10-bit terms into four 32-bit words.
+# The first word holds three complete terms and the low two bits of the fourth.
+main bus
+  add proc
+    terms [11]param; width = 10
+  result status

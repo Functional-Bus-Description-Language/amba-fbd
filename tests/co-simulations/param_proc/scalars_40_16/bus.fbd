@@ -1,0 +1,7 @@
+# The 40-bit parameter uses SingleNRegs access and occupies the first word and the low byte of the second.
+# The 16-bit parameter uses SingleOneReg access starting at bit 8 of the second word.
+main bus
+  add proc
+    c param; width = 40
+    s param; width = 16
+  result status; width = 56; atomic = false

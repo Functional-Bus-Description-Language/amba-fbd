@@ -1,0 +1,4 @@
+# Each call without parameters or returns must increment the counter exactly once.
+main bus
+  foo proc
+  count status

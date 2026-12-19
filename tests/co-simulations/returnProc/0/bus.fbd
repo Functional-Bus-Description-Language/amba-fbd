@@ -1,5 +1,0 @@
-main bus
-  cfg config
-  my_proc proc
-    ret return
-  exit_cnt status; width = 4

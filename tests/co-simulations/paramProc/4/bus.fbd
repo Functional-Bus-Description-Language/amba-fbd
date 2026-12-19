@@ -1,4 +1,0 @@
-main bus
-  add proc
-    terms [10]param; width = 25
-  result status

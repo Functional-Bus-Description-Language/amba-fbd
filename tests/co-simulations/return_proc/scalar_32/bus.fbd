@@ -1,0 +1,7 @@
+# The 32-bit return uses SingleOneReg access and mirrors the configuration value.
+# Each call must produce exactly one exit pulse.
+main bus
+  cfg config
+  my_proc proc
+    ret return
+  exit_cnt status; width = 4
