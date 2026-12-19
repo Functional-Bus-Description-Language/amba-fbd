@@ -1,4 +1,0 @@
-main bus
-  sum status; width = 34
-  blk [3]block
-    x config

@@ -1,0 +1,7 @@
+# Each software index must match the hardware instance identified by idx.
+# The parent must report the full 34-bit sum of the three 32-bit values.
+main bus
+  sum status; width = 34
+  blk [3]block
+    x config
+    idx status; width = 2

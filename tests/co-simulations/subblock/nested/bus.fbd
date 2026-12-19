@@ -1,0 +1,10 @@
+# Sibling and nested instances of the same block type must retain independent values.
+# Updating blk1.blk2 must leave both blk0 and blk1 unchanged.
+type blk block
+  cfg config
+  st status
+
+main bus
+  blk0 blk
+  blk1 blk
+    blk2 blk

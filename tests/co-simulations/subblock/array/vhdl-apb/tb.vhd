@@ -14,8 +14,6 @@ architecture test of tb_cosim is
 
   signal clk : std_logic := '0';
 
-  signal cfg0, cfg1, cfg2 : std_logic_vector(31 downto 0);
-
   signal req : requester_out_t;
   signal com : completer_out_t;
 
@@ -60,7 +58,8 @@ begin
       apb_coms_i(0) => blk_req(i),
       apb_coms_o(0) => blk_com(i),
 
-      X_o => x(i)
+      x_o => x(i),
+      idx_i => std_logic_vector(to_unsigned(i, 2))
     );
   end generate;
 

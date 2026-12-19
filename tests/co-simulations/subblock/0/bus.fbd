@@ -1,8 +1,0 @@
-type blk block
-  cfg config
-  st status
-
-main bus
-  blk0 blk
-  blk1 blk
-    blk2 blk
