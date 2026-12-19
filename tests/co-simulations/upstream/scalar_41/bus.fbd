@@ -1,0 +1,5 @@
+# The 41-bit return uses SingleNRegs access across two 32-bit words.
+# Both words must come from the same FIFO item even when the low word rolls over.
+main bus
+  fifo stream
+    val return; width = 41

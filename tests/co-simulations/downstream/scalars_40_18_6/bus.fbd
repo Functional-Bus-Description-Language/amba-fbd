@@ -1,0 +1,11 @@
+# The 40-bit parameter uses SingleNRegs access.
+# The 18-bit and 6-bit parameters use SingleOneReg access and fill the rest of the second word.
+# Each completed write must append one sum to the results array.
+const DEPTH = 16
+
+main bus
+  add stream
+    a param; width = 40
+    b param; width = 18
+    c param; width = 6
+  results [DEPTH]status; width = 41; atomic = false

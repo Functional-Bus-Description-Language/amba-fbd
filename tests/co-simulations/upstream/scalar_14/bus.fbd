@@ -1,0 +1,5 @@
+# The 14-bit return uses SingleOneReg access.
+# Each read must advance the FIFO counter exactly once.
+main bus
+  fifo stream
+    val return; width = 14

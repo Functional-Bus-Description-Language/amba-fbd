@@ -20,15 +20,11 @@ architecture test of tb_cosim is
   signal req : requester_out_t;
   signal com : completer_out_t;
 
-  -- Testbench specific signals
   signal add : add_t;
   signal add_stb : std_logic;
 
-  signal result : result_t;
-  signal result_stb : std_logic;
-
-  signal buff : sl_vector_2d_t(0 to to_integer(apb.main_pkg.DEPTH) - 1)(40 downto 0);
-  signal buff_write_ptr, buff_read_ptr : natural := 0;
+  signal results : sl_vector_2d_t(to_integer(apb.main_pkg.DEPTH) - 1 downto 0)(40 downto 0);
+  signal write_idx : natural range 0 to results'length := 0;
 
 begin
 
@@ -49,34 +45,20 @@ begin
     add_o     => add,
     add_stb_o => add_stb,
 
-    result_i     => result,
-    result_stb_o => result_stb
+    results_i => results
   );
 
 
-  Write_Driver : process (clk) is
+  capture : process (clk) is
   begin
     if rising_edge(clk) then
       if add_stb = '1' then
-        buff(buff_write_ptr) <= std_logic_vector(
-          resize(unsigned(add.a), buff(0)'length) +
-          resize(unsigned(add.b), buff(0)'length) +
-          resize(unsigned(add.c), buff(0)'length)
+        results(write_idx) <= std_logic_vector(
+          resize(unsigned(add.a), results(0)'length) +
+          resize(unsigned(add.b), results(0)'length) +
+          resize(unsigned(add.c), results(0)'length)
         );
-        buff_write_ptr <= buff_write_ptr + 1;
-      end if;
-    end if;
-  end process;
-
-
-  result.res <= buff(buff_read_ptr);
-
-
-  Read_Driver : process (clk) is
-  begin
-    if rising_edge(clk) then
-      if result_stb = '1' then
-        buff_read_ptr <= (buff_read_ptr + 1) mod to_integer(apb.main_pkg.DEPTH);
+        write_idx <= write_idx + 1;
       end if;
     end if;
   end process;

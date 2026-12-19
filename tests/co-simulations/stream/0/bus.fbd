@@ -1,3 +1,0 @@
-main bus
-  fifo stream
-    val return; width = 14
