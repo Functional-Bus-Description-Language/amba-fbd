@@ -1,0 +1,6 @@
+# The first write buffers the low 32 bits of the 48-bit configuration.
+# Writing the upper 16 bits must make both words visible together.
+const VALID_VALUE = 2 ** 40 - 3
+
+main bus
+  cfg config; width = 48; init-value = 0

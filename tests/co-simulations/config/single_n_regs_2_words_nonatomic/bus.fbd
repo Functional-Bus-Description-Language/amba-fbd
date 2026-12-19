@@ -1,0 +1,4 @@
+# The 48-bit configuration occupies one full word and the low half of the next.
+# The low word must become visible before the upper 16 bits are written.
+main bus
+  cfg config; width = 48; atomic = false

@@ -1,0 +1,6 @@
+# The first three words must remain buffered until the final four bits are written.
+# All 100 bits must change together.
+const WIDTH = 100
+
+main bus
+  cfg config; width = WIDTH; init-value = 0

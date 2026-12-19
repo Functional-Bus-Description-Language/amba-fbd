@@ -1,3 +1,0 @@
-main bus
-  cfgs [10]config; width = 17
-  sts  [10]status; width = 17

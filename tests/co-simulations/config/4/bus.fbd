@@ -1,4 +1,0 @@
-const WIDTH = 100
-
-main bus
-  cfg config; width = WIDTH; init-value = 0

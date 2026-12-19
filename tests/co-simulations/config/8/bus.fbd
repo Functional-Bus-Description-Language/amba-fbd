@@ -1,3 +1,0 @@
-main bus
-  cfgs [9]config; width = 7; init-value = 0
-  sts  [9]status; width = 7

@@ -1,0 +1,5 @@
+# Each word holds four seven-bit elements.
+# A write starting at index three crosses the word boundary after its first element.
+main bus
+  cfgs [8]config; width = 7; init-value = 0
+  sts  [8]status; width = 7

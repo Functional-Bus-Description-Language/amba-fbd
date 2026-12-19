@@ -1,2 +1,0 @@
-main bus
-  cfg config; width = 48; atomic = false

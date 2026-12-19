@@ -1,4 +1,0 @@
-const VALID_VALUE = 2 ** 40 - 3
-
-main bus
-  cfg config; width = 48; init-value = 0

@@ -1,0 +1,5 @@
+# All six five-bit elements share one word.
+# Updating a field must preserve its neighbors in the same word.
+main bus
+  cfgs [6]config; width = 5
+  sts  [6]status; width = 5

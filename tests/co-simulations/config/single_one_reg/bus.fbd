@@ -1,0 +1,7 @@
+# The seven-bit configuration fits in one word.
+# The status input mirrors the configuration output so both reads must agree.
+main bus
+  cfg config
+    width = 7
+  st status
+    width = 7

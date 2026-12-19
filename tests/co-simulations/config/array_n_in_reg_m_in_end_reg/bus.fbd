@@ -1,0 +1,5 @@
+# Two words hold four seven-bit elements each and the last word holds only index eight.
+# Partial writes must reach that final element without disturbing unselected fields.
+main bus
+  cfgs [9]config; width = 7; init-value = 0
+  sts  [9]status; width = 7
