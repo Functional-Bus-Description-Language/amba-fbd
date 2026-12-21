@@ -1,0 +1,6 @@
+# Each delayed stream item spans two words and produces one strobe.
+main bus
+  fifo stream
+    delay = 1'ms
+    val param; width = 40
+  captured [3]status; width = 40; atomic = false

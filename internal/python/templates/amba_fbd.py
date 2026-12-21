@@ -1025,7 +1025,7 @@ class Downstream:
                 if args_in_one_reg:
                     self.iface.write(self.addr, val)
                 else:
-                    self.iface.writeb(self.addr, buf)
+                    self.iface.writeb(self.addr, val)
 
                 if i < len(wbuf) - 1:
                     time.sleep(self.delay)
