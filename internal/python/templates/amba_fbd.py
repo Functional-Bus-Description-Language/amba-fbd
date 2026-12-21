@@ -503,7 +503,7 @@ class ConfigSingleNRegs(StatusSingleNRegs):
         self.iface.writeb(self.start_addr, buf)
 
 
-def _check_config_array_bounds(data, offset, item_count):
+def _check_config_array_write(data, offset, item_count, width):
     """Validate the entire write before accessing any registers."""
     if type(offset) is not int:
         raise TypeError("config array offset must be an integer")
@@ -519,6 +519,14 @@ def _check_config_array_bounds(data, offset, item_count):
     elif offset + len(data) > item_count:
         raise IndexError(f"config array write exceeds bounds at offset {offset}, length {len(data)}")
 
+    limit = 1 << width
+    items = data.items() if type(data) == dict else enumerate(data)
+    for idx, value in items:
+        if not isinstance(value, int):
+            raise TypeError(f"config array value at index {idx + offset} must be an integer")
+        if not 0 <= value < limit:
+            raise ValueError(f"config array value out of range at index {idx + offset}: {value}")
+
 
 class ConfigArrayOneReg(StatusArrayOneReg):
     def __init__(self, iface, config, blk_addr):
@@ -526,27 +534,16 @@ class ConfigArrayOneReg(StatusArrayOneReg):
 
     def write(self, data, offset=0):
         """offset - elements index offset, applied also when data is dictionary"""
-        _check_config_array_bounds(data, offset, self.item_count)
+        _check_config_array_write(data, offset, self.item_count, self.width)
 
         val = 0
         mask = 0
 
-        if type(data) == dict:
-            for i, v in data.items():
-                assert (
-                    0 <= v < 2**self.width
-                ), f"data out of range, index {i}, value {v}"
-                shift = self.start_bit + (i + offset) * self.width
-                val |= v << shift
-                mask |= (2**self.width - 1) << shift
-        else:
-            for i, v in enumerate(data):
-                assert (
-                    0 <= v < 2**self.width
-                ), f"data out of range, index {i}, value {v}"
-                shift = self.start_bit + (i + offset) * self.width
-                val |= v << shift
-                mask |= 2**self.width - 1 << shift
+        items = data.items() if type(data) == dict else enumerate(data)
+        for i, v in items:
+            shift = self.start_bit + (i + offset) * self.width
+            val |= v << shift
+            mask |= (2**self.width - 1) << shift
 
         if len(data) == self.item_count:
             self.iface.write(self.addr, val)
@@ -560,7 +557,7 @@ class ConfigArrayOneInReg(StatusArrayOneInReg):
 
     def write(self, data, offset=0):
         """offset - elements index offset, applied also when data is dictionary"""
-        _check_config_array_bounds(data, offset, self.item_count)
+        _check_config_array_write(data, offset, self.item_count, self.width)
 
         if type(data) == dict:
             idxs = sorted(data.keys())
@@ -582,7 +579,7 @@ class ConfigArrayNInReg(StatusArrayNInReg):
 
     def write(self, data, offset=0):
         """offset - elements index offset, applied also when data is dictionary"""
-        _check_config_array_bounds(data, offset, self.item_count)
+        _check_config_array_write(data, offset, self.item_count, self.width)
 
         regs = dict()
 
