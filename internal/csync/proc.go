@@ -104,6 +104,18 @@ func genProcParamsAccessBlockWriteNoDelayNoReturns(proc *fn.Proc, cFmts *BlockCF
 }
 
 func genProcReturnsAccess(p *fn.Proc, cFmts *BlockCFormatters) {
+	// An explicit zero delay still requires a call write before reading the results.
+	if p.IsReturn() && p.Delay != nil && p.Delay.S == 0 && p.Delay.Ns == 0 {
+		errName := "call_err"
+		for p.HasFunctionality(errName) {
+			errName += "_"
+		}
+		cFmts.Code += fmt.Sprintf(`	const int %s = iface->write(iface, %s, 0);
+	if (%[1]s)
+		return %[1]s;
+`, errName, cFmts.addr(*p.CallAddr))
+	}
+
 	if p.ReturnsBufSize() == 1 {
 		genProcReturnsAccessSingleRead(p, cFmts)
 	} else {

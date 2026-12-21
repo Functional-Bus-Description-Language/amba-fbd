@@ -54,3 +54,51 @@ func TestProcParamShift(t *testing.T) {
 		}
 	}
 }
+
+func TestReturnProcZeroDelay(t *testing.T) {
+	oldWidth := busWidth
+	defer func() { busWidth = oldWidth }()
+	busWidth = 32
+
+	result := func(name string, addr int64) *fn.Return {
+		return &fn.Return{
+			Func:  fn.Func{Name: name},
+			Width: 32,
+			Access: types.Access{
+				Type: "SingleOneReg", RegWidth: 32, EndBit: 31,
+				StartAddr: addr, EndAddr: addr,
+			},
+		}
+	}
+	proc := &fn.Proc{Func: fn.Func{Name: "measure"}, Returns: []*fn.Return{result("value", 3)}}
+	generate := func() string {
+		src := BlockCFormatters{BlockName: "main"}
+		genProc(proc, &BlockHFormatters{BlockName: "main"}, &src)
+		return src.Code
+	}
+
+	// Without a delay the read itself invokes the procedure.
+	proc.ExitAddr = new(int64(3))
+	if code := generate(); strings.Contains(code, "iface->write") || !strings.Contains(code, "iface->read(") {
+		t.Errorf("expected a read only, got %s", code)
+	}
+
+	// Explicit zero delay requires a successful call write before the result read.
+	proc.Delay = &types.Time{}
+	proc.CallAddr = new(int64(3))
+	const call = "iface->write(iface, AMBA_FBD_main_START_ADDR + 3, 0)"
+	checkCall := func(read string) {
+		t.Helper()
+		code := generate()
+		before, _, found := strings.Cut(code, read)
+		if !found || !strings.Contains(before, call) || strings.Count(code, "iface->write") != 1 {
+			t.Errorf("expected one call before %s, got %s", read, code)
+		}
+	}
+	checkCall("iface->read(")
+
+	// The block call still targets the first register even though the last read signals exit.
+	proc.Returns = append(proc.Returns, result("call_err", 4))
+	proc.ExitAddr = new(int64(4))
+	checkCall("iface->readb(")
+}
