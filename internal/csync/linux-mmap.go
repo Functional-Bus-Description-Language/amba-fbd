@@ -38,6 +38,10 @@ func GenLinuxMmapIface(bus *fn.Block) {
 	if err != nil {
 		log.Fatalf("generate C-Sync: %v", err)
 	}
+	err = hFile.Close()
+	if err != nil {
+		log.Fatalf("generate C-Sync: %v", err)
+	}
 
 	// Generate source file
 	cFile, err := os.Create(path.Join(args.CSync.Path, "linux-mmap-iface.c"))
@@ -45,6 +49,10 @@ func GenLinuxMmapIface(bus *fn.Block) {
 		log.Fatalf("generate C-Sync: %v", err)
 	}
 	err = mmapSourceTmpl.Execute(cFile, fmts)
+	if err != nil {
+		log.Fatalf("generate C-Sync: %v", err)
+	}
+	err = cFile.Close()
 	if err != nil {
 		log.Fatalf("generate C-Sync: %v", err)
 	}
