@@ -102,7 +102,7 @@ func genConfigSingleOneReg(cfg *fn.Config, hFmts *BlockHFormatters, cFmts *Block
 			)
 		} else {
 			cFmts.Code += fmt.Sprintf(
-				"	return iface->write(iface, %s, (uint%d_t)data << %d);\n};", addr, busWidth, acs.StartBit,
+				"\treturn iface->write(iface, %s, %s);\n};\n", addr, singleRegWriteExpr("data", acs),
 			)
 		}
 	} else {

@@ -68,16 +68,6 @@ func genProcParamsAccessSingleWrite(p *fn.Proc, cFmts *BlockCFormatters) {
 	}
 }
 
-func procParamExpr(param *fn.Param) string {
-	switch acs := param.Access; acs.Type {
-	case "SingleOneReg":
-		// Widen before shifting so the result can reach the register's top bit.
-		return fmt.Sprintf("(%s)%s << %d", c.WidthToWriteType(acs.RegWidth), param.Name, acs.StartBit)
-	default:
-		panic("unimplemented")
-	}
-}
-
 func genProcParamsAccessSingleWriteNoDelayNoReturns(p *fn.Proc, cFmts *BlockCFormatters) {
 	callAddr := cFmts.addr(*p.CallAddr)
 
@@ -86,7 +76,7 @@ func genProcParamsAccessSingleWriteNoDelayNoReturns(p *fn.Proc, cFmts *BlockCFor
 		if i != 0 {
 			cFmts.Code += " | "
 		}
-		cFmts.Code += procParamExpr(param)
+		cFmts.Code += singleRegWriteExpr(param.Name, param.Access)
 	}
 	cFmts.Code += ");\n"
 }
@@ -104,7 +94,7 @@ func genProcParamsAccessBlockWriteNoDelayNoReturns(proc *fn.Proc, cFmts *BlockCF
 
 	for _, param := range proc.Params {
 		idx := param.Access.StartAddr - proc.ParamsStartAddr()
-		cFmts.Code += fmt.Sprintf("\tbuf[%d] |= %s;\n", idx, procParamExpr(param))
+		cFmts.Code += fmt.Sprintf("\tbuf[%d] |= %s;\n", idx, singleRegWriteExpr(param.Name, param.Access))
 	}
 
 	cFmts.Code += fmt.Sprintf(

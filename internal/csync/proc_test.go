@@ -13,29 +13,31 @@ func TestProcParamShift(t *testing.T) {
 	defer func() { busWidth = oldWidth }()
 
 	for _, tt := range []struct {
-		width int64
-		want  string
+		width, fieldWidth int64
+		want              string
 	}{
-		{32, "(uint32_t)high << 16"},
-		{64, "(uint64_t)high << 32"},
+		{32, 7, "((uint32_t)low & 0x7f) << 0"},
+		{32, 16, "((uint32_t)high & 0xffff) << 16"},
+		{64, 32, "((uint64_t)high & 0xffffffff) << 32"},
 	} {
 		busWidth = tt.width
 		param := func(name string, addr, bit int64) *fn.Param {
 			return &fn.Param{
 				Func:  fn.Func{Name: name},
-				Width: tt.width / 2,
+				Width: tt.fieldWidth,
 				Access: types.Access{
 					Type: "SingleOneReg", RegWidth: tt.width,
-					StartAddr: addr, EndAddr: addr, StartBit: bit,
+					StartAddr: addr, EndAddr: addr,
+					StartBit: bit, EndBit: bit + tt.fieldWidth - 1,
 				},
 			}
 		}
 
-		// The upper half must be widened before shifting into the register's top bit.
+		// Each argument must stay in its own field, including at the register's top bit.
 		addr := int64(1)
 		p := &fn.Proc{
 			CallAddr: &addr,
-			Params:   []*fn.Param{param("low", 1, 0), param("high", 1, tt.width/2)},
+			Params:   []*fn.Param{param("low", 1, 0), param("high", 1, tt.fieldWidth)},
 		}
 		src := BlockCFormatters{}
 		genProcParamsAccess(p, &src)
@@ -43,7 +45,7 @@ func TestProcParamShift(t *testing.T) {
 			t.Errorf("single write: expected %q in %s", tt.want, src.Code)
 		}
 
-		// Adding an earlier word must preserve the same widening in the block write.
+		// Adding an earlier word must preserve the same packing in the block write.
 		p.Params = append([]*fn.Param{param("first", 0, 0)}, p.Params...)
 		src = BlockCFormatters{}
 		genProcParamsAccess(p, &src)
