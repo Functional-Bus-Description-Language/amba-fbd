@@ -41,7 +41,12 @@ type headerFormatters struct {
 }
 
 func Generate(bus *fn.Block, pkgsConsts map[string]*pkg.Package) {
-	busWidth = bus.Width
+	switch bus.Width {
+	case 8, 16, 32, 64:
+		busWidth = bus.Width
+	default:
+		log.Fatalf("generate C-Sync: unsupported bus width %d (expected 8, 16, 32, or 64 bits)", bus.Width)
+	}
 
 	err := os.MkdirAll(args.CSync.Path, os.FileMode(int(0775)))
 	if err != nil {

@@ -2,7 +2,7 @@ package args
 
 var csyncHelp string = `Afbd help for C-Sync target.
 C-Sync target is a C language target with synchronous (blocking) interface
-functions.
+functions. Supported bus widths are 8, 16, 32, and 64 bits.
 
 Flags:
   -help         Display help.
