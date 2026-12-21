@@ -48,10 +48,10 @@ static int amba_fbd_linux_mmap_iface_writeb(amba_fbd_iface_t *const iface, const
 amba_fbd_iface_t amba_fbd_linux_mmap_iface(void *const iomem)
 {
 	return (amba_fbd_iface_t){
-		read: amba_fbd_linux_mmap_iface_read,
-		write: amba_fbd_linux_mmap_iface_write,
-		readb: amba_fbd_linux_mmap_iface_readb,
-		writeb: amba_fbd_linux_mmap_iface_writeb,
-		data: iomem
+		.read = amba_fbd_linux_mmap_iface_read,
+		.write = amba_fbd_linux_mmap_iface_write,
+		.readb = amba_fbd_linux_mmap_iface_readb,
+		.writeb = amba_fbd_linux_mmap_iface_writeb,
+		.data = iomem
 	};
 }

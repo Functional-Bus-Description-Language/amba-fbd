@@ -28,7 +28,7 @@ func genProc(p *fn.Proc, hFmts *BlockHFormatters, cFmts *BlockCFormatters) {
 		genProcReturnsAccess(p, cFmts)
 	}
 
-	cFmts.Code += "};\n"
+	cFmts.Code += "}\n"
 }
 
 func genProcSignature(p *fn.Proc, hFmts *BlockHFormatters) string {

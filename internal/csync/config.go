@@ -77,7 +77,7 @@ func genConfigSingleOneReg(cfg *fn.Config, hFmts *BlockHFormatters, cFmts *Block
 	if readType.Typ() != "ByteArray" && rType.Typ() != "ByteArray" {
 		if busWidth == cfg.Width {
 			cFmts.Code += fmt.Sprintf(
-				"\treturn iface->read(iface, %s, data);\n};\n", addr,
+				"\treturn iface->read(iface, %s, data);\n}\n", addr,
 			)
 		} else {
 			cFmts.Code += fmt.Sprintf(`	%s aux;
@@ -86,7 +86,7 @@ func genConfigSingleOneReg(cfg *fn.Config, hFmts *BlockHFormatters, cFmts *Block
 		return err;
 	*data = (aux >> %d) & 0x%x;
 	return 0;
-};
+}
 `, readType.Depointer().String(), addr, acs.StartBit, utils.Uint64Mask(acs.StartBit, acs.EndBit),
 			)
 		}
@@ -98,11 +98,11 @@ func genConfigSingleOneReg(cfg *fn.Config, hFmts *BlockHFormatters, cFmts *Block
 	if readType.Typ() != "ByteArray" && rType.Typ() != "ByteArray" {
 		if busWidth == cfg.Width {
 			cFmts.Code += fmt.Sprintf(
-				"\treturn iface->write(iface, %s, data);\n};\n", addr,
+				"\treturn iface->write(iface, %s, data);\n}\n", addr,
 			)
 		} else {
 			cFmts.Code += fmt.Sprintf(
-				"\treturn iface->write(iface, %s, %s);\n};\n", addr, singleRegWriteExpr("data", acs),
+				"\treturn iface->write(iface, %s, %s);\n}\n", addr, singleRegWriteExpr("data", acs),
 			)
 		}
 	} else {

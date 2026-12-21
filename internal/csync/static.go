@@ -49,7 +49,7 @@ func genStaticSingleOneReg(st *fn.Static, hFmts *BlockHFormatters, cFmts *BlockC
 	if readType.Typ() != "ByteArray" && rTyp.Typ() != "ByteArray" {
 		if busWidth == st.Width {
 			cFmts.Code += fmt.Sprintf(
-				"\treturn iface->read(iface, %s, data);\n};\n", addr,
+				"\treturn iface->read(iface, %s, data);\n}\n", addr,
 			)
 		} else {
 			cFmts.Code += fmt.Sprintf(`	%s aux;
@@ -58,7 +58,7 @@ func genStaticSingleOneReg(st *fn.Static, hFmts *BlockHFormatters, cFmts *BlockC
 		return err;
 	*data = (aux >> %d) & 0x%x;
 	return 0;
-};
+}
 `, readType.Depointer().String(), addr, acs.StartBit, utils.Uint64Mask(acs.StartBit, acs.EndBit),
 			)
 		}
