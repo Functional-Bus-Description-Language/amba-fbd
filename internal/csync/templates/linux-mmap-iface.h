@@ -13,7 +13,7 @@
 
 #include "amba_fbd.h"
 
-// Initializes are returns amba_fbd interface.
+// Initializes and returns an amba_fbd interface.
 // iomem is a pointer to the memory-mapped IO (registers).
 amba_fbd_iface_t amba_fbd_linux_mmap_iface(void *const iomem);
 
