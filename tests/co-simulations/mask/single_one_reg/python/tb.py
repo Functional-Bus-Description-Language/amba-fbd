@@ -70,6 +70,14 @@ def test(main, const, iface):
     main.my_mask.update_clear([0, 6])
     check(0b0111010)
 
+    # Listing bit two twice must still leave only that bit clear.
+    main.my_mask.clear([2, 2])
+    check(0b1111011)
+
+    # Repeating bit four must clear it once and preserve the gap at bit two.
+    main.my_mask.update_clear([4, 4])
+    check(0b1101011)
+
 
 if __name__ == "__main__":
     cosim.run(test)

@@ -69,6 +69,14 @@ def test(main, const, iface):
     main.my_mask.update_clear([8, 32])
     check(0x7efffffeff)
 
+    # Repeated indices on both sides of the word boundary must leave both bits clear.
+    main.my_mask.clear([31, 32, 31, 32])
+    check(0xfe7fffffff)
+
+    # Clearing each endpoint twice must preserve the gaps at bits 31 and 32.
+    main.my_mask.update_clear([0, 39, 0, 39])
+    check(0x7e7ffffffe)
+
 
 if __name__ == "__main__":
     cosim.run(test)

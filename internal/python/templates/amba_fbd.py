@@ -692,7 +692,7 @@ class MaskSingleOneReg(Mask, StatusSingleOneReg):
 
         mask = 2**self.width - 1
         for b in bits:
-            mask ^= 1 << b
+            mask &= ~(1 << b)
 
         self.iface.write(self.addr, mask << self.start_bit)
 
@@ -728,7 +728,7 @@ class MaskSingleOneReg(Mask, StatusSingleOneReg):
 
         mask = 2**self.width - 1
         for b in bits:
-            mask ^= 1 << b
+            mask &= ~(1 << b)
 
         mask &= self.read()
         self.iface.write(self.addr, mask << self.start_bit)
@@ -760,7 +760,7 @@ class MaskSingleNRegs(StatusSingleNRegs, Mask):
 
         mask = 2**self.width - 1
         for b in bits:
-            mask ^= 1 << b
+            mask &= ~(1 << b)
 
         buf = []
         for i in range(self.reg_count):
@@ -798,7 +798,7 @@ class MaskSingleNRegs(StatusSingleNRegs, Mask):
 
         mask = 2**self.width - 1
         for b in bits:
-            mask ^= 1 << b
+            mask &= ~(1 << b)
 
         mask &= self.read()
 
