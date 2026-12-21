@@ -1,5 +1,6 @@
 import random
 
+import config_array
 import cosim
 
 
@@ -34,6 +35,9 @@ def test(main, const, iface):
     suffix = list(range(1, count - offset + 1))
     main.cfgs.write(suffix, offset)
     check(expected[:offset] + suffix)
+
+    # Check that only in-range writes reach the bus at the array boundaries.
+    config_array.check_write_bounds(main.cfgs, iface)
 
 
 if __name__ == "__main__":

@@ -503,22 +503,36 @@ class ConfigSingleNRegs(StatusSingleNRegs):
         self.iface.writeb(self.start_addr, buf)
 
 
+def _check_config_array_bounds(data, offset, item_count):
+    """Validate the entire write before accessing any registers."""
+    if type(offset) is not int:
+        raise TypeError("config array offset must be an integer")
+    if not 0 <= offset <= item_count:
+        raise IndexError(f"config array offset out of range: {offset}")
+
+    if type(data) == dict:
+        for idx in data:
+            if type(idx) is not int:
+                raise TypeError("config array index must be an integer")
+            if idx < 0 or idx + offset >= item_count:
+                raise IndexError(f"config array index {idx} out of range at offset {offset}")
+    elif offset + len(data) > item_count:
+        raise IndexError(f"config array write exceeds bounds at offset {offset}, length {len(data)}")
+
+
 class ConfigArrayOneReg(StatusArrayOneReg):
     def __init__(self, iface, config, blk_addr):
         super().__init__(iface, config, blk_addr)
 
     def write(self, data, offset=0):
         """offset - elements index offset, applied also when data is dictionary"""
-        assert 0 <= len(data) <= self.item_count, f"invalid data len {len(data)}"
+        _check_config_array_bounds(data, offset, self.item_count)
 
         val = 0
         mask = 0
 
         if type(data) == dict:
             for i, v in data.items():
-                assert type(i) == int, f"invalid index type {type(i)}"
-                assert i >= 0, f"negative index {i}"
-                assert i + offset < self.item_count, f"index overrange {i}"
                 assert (
                     0 <= v < 2**self.width
                 ), f"data out of range, index {i}, value {v}"
@@ -526,8 +540,6 @@ class ConfigArrayOneReg(StatusArrayOneReg):
                 val |= v << shift
                 mask |= (2**self.width - 1) << shift
         else:
-            assert len(data) + offset <= self.item_count
-
             for i, v in enumerate(data):
                 assert (
                     0 <= v < 2**self.width
@@ -548,15 +560,13 @@ class ConfigArrayOneInReg(StatusArrayOneInReg):
 
     def write(self, data, offset=0):
         """offset - elements index offset, applied also when data is dictionary"""
-        assert 0 <= len(data) <= self.item_count, f"invalid data len {len(data)}"
+        _check_config_array_bounds(data, offset, self.item_count)
 
         if type(data) == dict:
             idxs = sorted(data.keys())
             for idx in idxs:
                 self.iface.write(self.addr + offset + idx, data[idx] << self.shift)
         else:
-            assert len(data) + offset <= self.item_count
-
             if len(data) == 1:
                 self.iface.write(self.addr + offset, data[0] << self.shift)
             else:
@@ -572,13 +582,12 @@ class ConfigArrayNInReg(StatusArrayNInReg):
 
     def write(self, data, offset=0):
         """offset - elements index offset, applied also when data is dictionary"""
-        assert 0 <= len(data) <= self.item_count, f"invalid data len {len(data)}"
+        _check_config_array_bounds(data, offset, self.item_count)
 
         regs = dict()
 
         def add_to_regs(idx, val):
             idx = idx + offset
-            assert idx <= self.item_count, f"index overrange {idx + offset}"
             reg_idx = idx // self.items_in_reg
             if reg_idx not in regs:
                 regs[reg_idx] = [0, 0]  # [value, mask]
