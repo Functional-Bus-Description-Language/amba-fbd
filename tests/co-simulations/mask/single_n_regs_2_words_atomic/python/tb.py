@@ -77,6 +77,18 @@ def test(main, const, iface):
     main.my_mask.update_clear([0, 39, 0, 39])
     check(0x7e7ffffffe)
 
+    # Neither an empty selection nor None may trigger a multi-word update.
+    before = (iface.read_count, iface.write_count)
+    for update in (main.my_mask.update_set, main.my_mask.update_clear):
+        for bits, error in (([], ValueError), (None, TypeError)):
+            try:
+                update(bits)
+            except error:
+                pass
+            else:
+                raise AssertionError(f"accepted invalid bit selection {bits!r}")
+    assert (iface.read_count, iface.write_count) == before
+
 
 if __name__ == "__main__":
     cosim.run(test)

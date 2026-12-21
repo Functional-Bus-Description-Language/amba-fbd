@@ -78,6 +78,18 @@ def test(main, const, iface):
     main.my_mask.update_clear([4, 4])
     check(0b1101011)
 
+    # An update needs at least one bit and must fail before reading the mask.
+    before = (iface.read_count, iface.write_count)
+    for update in (main.my_mask.update_set, main.my_mask.update_clear):
+        for bits in ([], (), range(0), set()):
+            try:
+                update(bits)
+            except ValueError as err:
+                assert "empty" in str(err)
+            else:
+                raise AssertionError(f"accepted empty bit selection {bits!r}")
+    assert (iface.read_count, iface.write_count) == before
+
 
 if __name__ == "__main__":
     cosim.run(test)

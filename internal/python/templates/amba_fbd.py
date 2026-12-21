@@ -670,10 +670,10 @@ class Mask:
             assert 0 <= b < self.width, "mask overrange" # pylint: disable=no-member
 
     def _assert_bits_to_update(self, bits):
-        if bits == None:
-            raise Exception("bits to update cannot have None value")
-        if type(bits).__name__ in ["list", "tuple", "range", "set"] and len(bits) == 0:
-            raise Exception("empty " + type(bits) + " of bits to update")
+        if bits is None:
+            raise TypeError("bits to update cannot be None")
+        if isinstance(bits, (list, tuple, range, set)) and not bits:
+            raise ValueError("bits to update cannot be empty")
 
 
 class MaskSingleOneReg(Mask, StatusSingleOneReg):
@@ -1097,11 +1097,12 @@ def check_arg_values(params, *args):
                 param["Name"], arg
             )
         elif type.startswith("Array"):
-            assert (
-                len(arg) == param["Access"]["ItemCount"]
-            ), "invalid number of items ({}) for {} param, expecting {} items".format(
-                len(arg), param["Name"], param["ItemCount"]
-            )
+            expected = param["Access"]["ItemCount"]
+            if len(arg) != expected:
+                raise ValueError(
+                    f"invalid number of items for parameter '{param['Name']}': "
+                    f"got {len(arg)}, expected {expected}"
+                )
 
             for val_idx, v in enumerate(arg):
                 assert (
