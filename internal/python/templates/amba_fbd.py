@@ -1142,7 +1142,7 @@ def pack_params(params, *args):
                     arg = arg >> (acs['RegWidth'] - acs['StartBit'])
                 else:
                     addr += 1
-                    data = arg & calc_mask((acs['RegWidth'], 0))
+                    data = arg & calc_mask((acs['RegWidth'] - 1, 0))
                     arg = arg >> acs['RegWidth']
                     if r < acs['RegCount'] - 1:
                         buf.append(data)

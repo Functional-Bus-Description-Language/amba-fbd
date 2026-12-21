@@ -1,0 +1,5 @@
+# The first two words hold 32 bits each. Only bit 64 belongs in the third word.
+main bus
+  send proc
+    val param; width = 65
+  result status; width = 65; atomic = false
