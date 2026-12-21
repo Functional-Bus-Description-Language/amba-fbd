@@ -1153,10 +1153,12 @@ def pack_params(params, *args):
                     data |= (v & ((1 << reg_width) - 1)) << start_bit
                     v >>= reg_width
                     start_bit = start_bit + reg_width
-                    if start_bit >= acs['RegWidth']:
+                    # Keep the last word pending for the next parameter or final append.
+                    if start_bit == acs['RegWidth'] and addr < acs['EndAddr']:
                         buf.append(data)
                         data = 0
-                        start_bit %= acs['RegWidth']
+                        addr += 1
+                        start_bit = 0
                     width -= reg_width
         else:
             raise Exception(f"unhandled access type '{acs['Type']}'")

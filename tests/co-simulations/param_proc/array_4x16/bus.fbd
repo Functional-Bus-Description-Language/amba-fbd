@@ -1,0 +1,6 @@
+# Four 16-bit terms fill two words exactly. An extra write would clear the next config.
+main bus
+  send proc
+    terms [4]param; width = 16
+  sentinel config
+  last_word status
