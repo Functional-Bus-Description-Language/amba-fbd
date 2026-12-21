@@ -178,40 +178,39 @@ def gen_stream(iface, strm, blk_addr):
 
 
 class Block:
-    def __init__(self, iface, blk, blk_idx=None):
-        """
-        blk_idx is the block index in case of array blocks.
-        """
+    def __init__(self, iface, blk, blk_idx=None, parent_addr=0):
+        """Store the global register address of this block instance."""
+        self._start_addr = parent_addr + blk['AddrSpace']['Start']
+        if blk_idx is not None:
+            self._start_addr += blk_idx * blk['Sizes']['Aligned']
+
+        # Keep the base available even when a bus member is named start_addr.
+        self.start_addr = self._start_addr
 
         # Generate subblocks
         for subblk in blk['Subblocks'] or []:
             if subblk['IsArray']:
                 sbs = []
                 for i in range(subblk['Count']):
-                    sbs.append(Block(iface, subblk, i))
+                    sbs.append(Block(iface, subblk, i, self._start_addr))
                 setattr(self, subblk['Name'], sbs)
             else:
-                setattr(self, subblk['Name'], Block(iface, subblk))
+                setattr(self, subblk['Name'], Block(iface, subblk, parent_addr=self._start_addr))
 
         # Generate block constants
-        [setattr(self, name, c) for name, c in gen_consts(blk['Consts']).items()]
-
-        blk_addr = blk['AddrSpace']['Start']
-        if blk_idx is not None:
-            addr_space_size = blk['AddrSpace']['End'] - blk['AddrSpace']['Start'] + 1
-            blk_addr += int(blk_idx * addr_space_size / blk['Count'])
+        vars(self).update(gen_consts(blk['Consts']))
 
         # Generate block functionalities
-        [setattr(self, name, c) for name, c in gen_configs(iface, blk['Configs'], blk_addr).items()]
-        [setattr(self, name, m) for name, m in gen_masks(iface, blk['Masks'], blk_addr).items()]
-        [setattr(self, name, p) for name, p in gen_procs(iface,  blk['Procs'], blk_addr).items()]
-        [setattr(self, name, s) for name, s in gen_statics(iface,  blk['Statics'], blk_addr).items()]
-        [setattr(self, name, s) for name, s in gen_statuses(iface,  blk['Statuses'], blk_addr).items()]
-        [setattr(self, name, s) for name, s in gen_streams(iface,  blk['Streams'], blk_addr).items()]
+        vars(self).update(gen_configs(iface, blk['Configs'], self._start_addr))
+        vars(self).update(gen_masks(iface, blk['Masks'], self._start_addr))
+        vars(self).update(gen_procs(iface, blk['Procs'], self._start_addr))
+        vars(self).update(gen_statics(iface, blk['Statics'], self._start_addr))
+        vars(self).update(gen_statuses(iface, blk['Statuses'], self._start_addr))
+        vars(self).update(gen_streams(iface, blk['Streams'], self._start_addr))
         for irq in blk.get('Irqs') or []:
             if irq['OutTrigger'] == 'Edge' and irq['AddEnable']:
                 cls = EdgeIrqArray if irq['IsArray'] else EdgeIrq
-                setattr(self, irq['Name'], cls(iface, irq, blk_addr))
+                setattr(self, irq['Name'], cls(iface, irq, self._start_addr))
 
 
 class Bus(Block):

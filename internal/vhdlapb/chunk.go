@@ -82,8 +82,8 @@ func makeAccessChunksContinuous(acs types.Access, strategy chunkStrategy) []acce
 		cs = append(cs, accessChunk{
 			addr: types.SingleRange{Start: acs.StartAddr + 1, End: acs.EndAddr},
 			range_: [2]string{
-				fmt.Sprintf("%d * (addr - %d + 1) + %d", busWidth, acs.StartAddr, acs.StartRegWidth-1),
-				fmt.Sprintf("%d * (addr - %d) + %d", busWidth, acs.StartAddr, acs.StartRegWidth),
+				fmt.Sprintf("%d * (addr - %d) + %d", busWidth, acs.StartAddr, acs.StartRegWidth-1),
+				fmt.Sprintf("%d * (addr - %d) + %d", busWidth, acs.StartAddr+1, acs.StartRegWidth),
 			},
 			startBit: 0,
 			endBit:   busWidth - 1,

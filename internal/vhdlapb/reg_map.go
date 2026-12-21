@@ -1,86 +1,52 @@
 package vhdlapb
 
 import (
+	"cmp"
 	"fmt"
+	"slices"
 
 	"github.com/Functional-Bus-Description-Language/go-fbdl/pkg/fbdl/types"
 )
 
 type RegisterMap map[types.SingleRange]string
 
-// addrRng is address range
+// add keeps the address ranges disjoint. A field can share some or all of
+// the registers in an array, even if other fields already split that array.
 func (regMap RegisterMap) add(addrRng types.SingleRange, code string) {
 	if addrRng.End < addrRng.Start {
-		panic(fmt.Sprintf("adrrRng.End (%d) < addrRng.Start (%d)", addrRng.End, addrRng.Start))
+		panic(fmt.Sprintf("addrRng.End (%d) < addrRng.Start (%d)", addrRng.End, addrRng.Start))
 	}
 
-	overlaps := []types.SingleRange{}
-	for ar := range regMap {
-		if (ar.Start <= addrRng.Start && addrRng.Start <= ar.End) ||
-			ar.Start <= addrRng.End && addrRng.End <= ar.End {
-			overlaps = append(overlaps, ar)
+	var overlaps []types.SingleRange
+	for r := range regMap {
+		if r.Overlaps(addrRng) {
+			overlaps = append(overlaps, r)
 		}
 	}
+	slices.SortFunc(overlaps, func(a, b types.SingleRange) int {
+		return cmp.Compare(a.Start, b.Start)
+	})
 
-	if len(overlaps) == 0 {
-		regMap[addrRng] = code
-		return
-	}
+	for _, r := range overlaps {
+		old := regMap[r]
+		delete(regMap, r)
 
-	if len(overlaps) == 1 && overlaps[0].Start == addrRng.Start && overlaps[0].End == addrRng.End {
-		regMap[addrRng] += code
-		return
-	}
-
-	for _, ovlp := range overlaps {
-		ovlpCode := regMap[ovlp]
-		delete(regMap, ovlp)
-
-		// Middle overlap
-		if ovlp.Start < addrRng.Start && addrRng.End < ovlp.End {
-			regMap[types.SingleRange{
-				Start: ovlp.Start, End: addrRng.Start - 1,
-			}] = ovlpCode
-			regMap[addrRng] = ovlpCode + code
-			regMap[types.SingleRange{
-				Start: addrRng.End + 1, End: ovlp.End,
-			}] = ovlpCode
+		// Preserve the prefix belonging to only one of the two ranges.
+		if r.Start < addrRng.Start {
+			regMap[types.SingleRange{Start: r.Start, End: addrRng.Start - 1}] = old
+		} else if addrRng.Start < r.Start {
+			regMap[types.SingleRange{Start: addrRng.Start, End: r.Start - 1}] = code
 		}
 
-		// Start overlap
-		if addrRng.Start <= ovlp.Start && addrRng.End < ovlp.End {
-			regMap[types.SingleRange{
-				Start: addrRng.End + 1, End: ovlp.End,
-			}] = ovlpCode
-
-			if ovlp.Start == addrRng.Start {
-				regMap[addrRng] = ovlpCode + code
-			} else {
-				regMap[types.SingleRange{
-					Start: addrRng.Start, End: ovlp.Start - 1,
-				}] = code
-				regMap[types.SingleRange{
-					Start: ovlp.Start, End: addrRng.End,
-				}] = ovlpCode + code
-			}
+		shared := types.SingleRange{Start: max(r.Start, addrRng.Start), End: min(r.End, addrRng.End)}
+		regMap[shared] = old + code
+		if r.End > addrRng.End {
+			regMap[types.SingleRange{Start: addrRng.End + 1, End: r.End}] = old
 		}
-
-		// End overlap
-		if ovlp.Start < addrRng.Start && ovlp.End <= addrRng.End {
-			regMap[types.SingleRange{
-				Start: ovlp.Start, End: addrRng.Start - 1,
-			}] = ovlpCode
-
-			if ovlp.End == addrRng.End {
-				regMap[addrRng] = ovlpCode + code
-			} else {
-				regMap[types.SingleRange{
-					Start: addrRng.Start, End: ovlp.End,
-				}] = ovlpCode + code
-				regMap[types.SingleRange{
-					Start: ovlp.End + 1, End: addrRng.End,
-				}] = code
-			}
+		if r.End >= addrRng.End {
+			return
 		}
+		addrRng.Start = r.End + 1
 	}
+	regMap[addrRng] = code
 }

@@ -23,13 +23,19 @@ var blockSourceTmpl = template.Must(template.New("C-Sync source").Parse(blockSou
 
 type BlockHFormatters struct {
 	BlockName      string
+	StartAddr      int64
 	OwnAlignedSize int64
 	AlignedSize    int64
 	Code           string
 }
 
 type BlockCFormatters struct {
-	Code string
+	BlockName string
+	Code      string
+}
+
+func (src *BlockCFormatters) addr(offset int64) string {
+	return fmt.Sprintf("AMBA_FBD_%s_START_ADDR + %d", src.BlockName, offset)
 }
 
 func genBlock(b utils.Block, wg *sync.WaitGroup) {
@@ -37,32 +43,35 @@ func genBlock(b utils.Block, wg *sync.WaitGroup) {
 
 	hFmts := BlockHFormatters{
 		BlockName:      b.Name,
+		StartAddr:      b.StartAddr,
 		OwnAlignedSize: b.Block.Sizes.OwnAligned,
 		AlignedSize:    b.Block.Sizes.Aligned,
-		Code:           "",
 	}
-	cFmts := BlockCFormatters{Code: ""}
+	if args.CSync.OffsetAddr {
+		hFmts.StartAddr = 0
+	}
+	cFmts := BlockCFormatters{BlockName: b.Name}
 
 	for _, st := range b.Block.Statics {
-		genStatic(st, b.Block, &hFmts, &cFmts)
+		genStatic(st, &hFmts, &cFmts)
 	}
 
 	for _, st := range b.Block.Statuses {
-		genStatus(st, b.Block, &hFmts, &cFmts)
+		genStatus(st, &hFmts, &cFmts)
 	}
 
 	for _, cfg := range b.Block.Configs {
-		genConfig(cfg, b.Block, &hFmts, &cFmts)
+		genConfig(cfg, &hFmts, &cFmts)
 	}
 
 	for _, irq := range b.Block.Irqs {
 		if irq.OutTrigger == "Edge" && irq.AddEnable {
-			genIRQEnable(irq, b.Block, &hFmts, &cFmts)
+			genIRQEnable(irq, &hFmts, &cFmts)
 		}
 	}
 
 	for _, proc := range b.Block.Procs {
-		genProc(proc, b.Block, &hFmts, &cFmts)
+		genProc(proc, &hFmts, &cFmts)
 	}
 
 	genBlockH(b, hFmts)

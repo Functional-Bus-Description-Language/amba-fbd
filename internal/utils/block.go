@@ -1,7 +1,7 @@
 package utils
 
 import (
-	"log"
+	"slices"
 
 	"github.com/Functional-Bus-Description-Language/go-fbdl/pkg/fbdl/fn"
 )
@@ -14,6 +14,7 @@ type Block struct {
 	NameLevel int
 	Path      []string
 	Block     *fn.Block
+	StartAddr int64 // Global register address of the first instance along this path.
 }
 
 // Rename renames Block based on the NameLevel and Path.
@@ -32,29 +33,21 @@ func (b *Block) Rename() {
 	b.Name = name
 }
 
-func CollectBlocks(blk *fn.Block, blocks []Block, path []string) []Block {
-	if blocks == nil {
-		blocks = []Block{Block{
-			Name: blk.Name, NameLevel: 1, Path: []string{blk.Name}, Block: blk},
+func CollectBlocks(bus *fn.Block) []Block {
+	var blocks []Block
+	var collect func(*fn.Block, []string, int64)
+	collect = func(blk *fn.Block, path []string, parentAddr int64) {
+		path = slices.Concat(path, []string{blk.Name})
+		startAddr := blk.InstanceBaseAddr(parentAddr, 0)
+		blocks = append(blocks, Block{
+			Name: blk.Name, NameLevel: 1, Path: path, Block: blk, StartAddr: startAddr,
+		})
+
+		for _, sb := range blk.Subblocks {
+			collect(sb, path, startAddr)
 		}
-		path = append(path, blk.Name)
-	} else {
-		p := make([]string, len(path))
-		n := copy(p, path)
-		if n != len(path) {
-			log.Fatalf("utils: colllect blocks: copying block path failed, copied %d, expected %d", n, len(path))
-		}
-
-		ent := Block{Name: blk.Name, Path: p, Block: blk}
-		blocks = append(blocks, ent)
 	}
-
-	for _, b := range blk.Subblocks {
-		path = append(path, b.Name)
-		blocks = CollectBlocks(b, blocks, path)
-		path = path[:len(path)-1]
-	}
-
+	collect(bus, nil, 0)
 	return blocks
 }
 

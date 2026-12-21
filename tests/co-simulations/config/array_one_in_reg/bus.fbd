@@ -3,3 +3,5 @@
 main bus
   cfgs [10]config; width = 17
   sts  [10]status; width = 17
+  # The first configuration word has exactly 15 spare bits.
+  low_bits status; width = 15

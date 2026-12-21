@@ -4,6 +4,7 @@
 #ifndef _AMBA_FBD_{{.BlockName}}_H_
 #define _AMBA_FBD_{{.BlockName}}_H_
 
+#define AMBA_FBD_{{.BlockName}}_START_ADDR {{.StartAddr}}
 #define AMBA_FBD_{{.BlockName}}_OWN_ALIGNED_SIZE {{.OwnAlignedSize}}
 #define AMBA_FBD_{{.BlockName}}_ALIGNED_SIZE {{.AlignedSize}}
 

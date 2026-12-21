@@ -5,31 +5,26 @@ import (
 
 	"github.com/Functional-Bus-Description-Language/go-fbdl/pkg/fbdl/fn"
 
-	"github.com/Functional-Bus-Description-Language/amba-fbd/internal/args"
 	"github.com/Functional-Bus-Description-Language/amba-fbd/internal/c"
 	"github.com/Functional-Bus-Description-Language/amba-fbd/internal/utils"
 )
 
-func genConfig(cfg *fn.Config, blk *fn.Block, hFmts *BlockHFormatters, cFmts *BlockCFormatters) {
+func genConfig(cfg *fn.Config, hFmts *BlockHFormatters, cFmts *BlockCFormatters) {
 	switch cfg.Access.Type {
 	case "SingleOneReg":
-		genConfigSingleOneReg(cfg, blk, hFmts, cFmts)
+		genConfigSingleOneReg(cfg, hFmts, cFmts)
 	case "SingleNRegs":
-		genConfigSingleNRegs(cfg, blk, hFmts, cFmts)
+		genConfigSingleNRegs(cfg, hFmts, cFmts)
 	default:
 		panic("unimplemented")
 	}
 }
 
-func genConfigSingleNRegs(cfg *fn.Config, blk *fn.Block, h *BlockHFormatters, src *BlockCFormatters) {
+func genConfigSingleNRegs(cfg *fn.Config, h *BlockHFormatters, src *BlockCFormatters) {
 	if cfg.Width > 64 {
 		panic("unimplemented")
 	}
 	acs := cfg.Access
-	addr := acs.StartAddr
-	if !args.CSync.OffsetAddr {
-		addr += blk.StartAddr()
-	}
 
 	prefix := "int amba_fbd_" + h.BlockName + "_" + cfg.Name
 	typ := c.WidthToWriteType(cfg.Width).String()
@@ -41,15 +36,16 @@ func genConfigSingleNRegs(cfg *fn.Config, blk *fn.Block, h *BlockHFormatters, sr
 	rd := fmt.Sprintf("\n%s\n{\n\t%s value = 0;\n\tuint%d_t word;\n\tint err;\n", read, typ, busWidth)
 	wr := fmt.Sprintf("\n%s\n{\n\tint err;\n", write)
 	bit := acs.StartBit
-	for shift := int64(0); shift < cfg.Width; addr++ {
+	for shift, offset := int64(0), acs.StartAddr; shift < cfg.Width; offset++ {
+		addr := src.addr(offset)
 		width := min(acs.RegWidth-bit, cfg.Width-shift)
 		mask := utils.Uint64Mask(0, width-1)
-		rd += fmt.Sprintf(`	err = iface->read(iface, %d, &word);
+		rd += fmt.Sprintf(`	err = iface->read(iface, %s, &word);
 	if (err)
 		return err;
 	value |= (%s)((word >> %d) & 0x%x) << %d;
 `, addr, typ, bit, mask, shift)
-		wr += fmt.Sprintf(`	err = iface->write(iface, %d, ((data >> %d) & 0x%x) << %d);
+		wr += fmt.Sprintf(`	err = iface->write(iface, %s, ((data >> %d) & 0x%x) << %d);
 	if (err)
 		return err;
 `, addr, shift, mask, bit)
@@ -59,7 +55,7 @@ func genConfigSingleNRegs(cfg *fn.Config, blk *fn.Block, h *BlockHFormatters, sr
 	src.Code += rd + "\t*data = value;\n\treturn 0;\n}\n" + wr + "\treturn 0;\n}\n"
 }
 
-func genConfigSingleOneReg(cfg *fn.Config, blk *fn.Block, hFmts *BlockHFormatters, cFmts *BlockCFormatters) {
+func genConfigSingleOneReg(cfg *fn.Config, hFmts *BlockHFormatters, cFmts *BlockCFormatters) {
 	rType := c.WidthToReadType(cfg.Width)
 	wType := c.WidthToWriteType(cfg.Width)
 
@@ -75,20 +71,17 @@ func genConfigSingleOneReg(cfg *fn.Config, blk *fn.Block, hFmts *BlockHFormatter
 	hFmts.Code += fmt.Sprintf("\n%s;\n%s;\n", readSignature, writeSignature)
 
 	acs := cfg.Access
-	addr := acs.StartAddr
-	if !args.CSync.OffsetAddr {
-		addr += blk.StartAddr()
-	}
+	addr := cFmts.addr(acs.StartAddr)
 
 	cFmts.Code += fmt.Sprintf("\n%s\n{\n", readSignature)
 	if readType.Typ() != "ByteArray" && rType.Typ() != "ByteArray" {
 		if busWidth == cfg.Width {
 			cFmts.Code += fmt.Sprintf(
-				"\treturn iface->read(iface, %d, data);\n};\n", addr,
+				"\treturn iface->read(iface, %s, data);\n};\n", addr,
 			)
 		} else {
 			cFmts.Code += fmt.Sprintf(`	%s aux;
-	const int err = iface->read(iface, %d, &aux);
+	const int err = iface->read(iface, %s, &aux);
 	if (err)
 		return err;
 	*data = (aux >> %d) & 0x%x;
@@ -105,11 +98,11 @@ func genConfigSingleOneReg(cfg *fn.Config, blk *fn.Block, hFmts *BlockHFormatter
 	if readType.Typ() != "ByteArray" && rType.Typ() != "ByteArray" {
 		if busWidth == cfg.Width {
 			cFmts.Code += fmt.Sprintf(
-				"\treturn iface->write(iface, %d, data);\n};\n", addr,
+				"\treturn iface->write(iface, %s, data);\n};\n", addr,
 			)
 		} else {
 			cFmts.Code += fmt.Sprintf(
-				"	return iface->write(iface, %d, (data << %d));\n};", addr, acs.StartBit,
+				"	return iface->write(iface, %s, (uint%d_t)data << %d);\n};", addr, busWidth, acs.StartBit,
 			)
 		}
 	} else {

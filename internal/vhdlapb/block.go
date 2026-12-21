@@ -98,7 +98,7 @@ func genBlock(blk utils.Block, wg *sync.WaitGroup) {
 		if sb.Sizes.Aligned == 0 {
 			continue
 		}
-		genSubblock(sb, blk.Block.StartAddr(), addrBitsCount, &fmts)
+		genSubblock(sb, addrBitsCount, &fmts)
 	}
 
 	for _, proc := range blk.Block.Procs {
@@ -152,7 +152,6 @@ func genBlock(blk utils.Block, wg *sync.WaitGroup) {
 
 func genSubblock(
 	sb *fn.Block,
-	superBlockAddrStart int64,
 	superBlockAddrBitsCount int,
 	fmts *BlockEntityFormatters,
 ) {
@@ -185,7 +184,8 @@ func genSubblock(
 		fmts.CrossbarSubblockPortsOut += s
 	}
 
-	subblockAddr := sb.StartAddr() - superBlockAddrStart
+	// The decoder sees offsets within one instance of this parent.
+	subblockAddr := sb.StartAddr()
 	for range sb.Count {
 		fmts.SubblockCount += 1
 

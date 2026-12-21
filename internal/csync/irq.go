@@ -4,21 +4,16 @@ import (
 	"fmt"
 
 	"github.com/Functional-Bus-Description-Language/go-fbdl/pkg/fbdl/fn"
-
-	"github.com/Functional-Bus-Description-Language/amba-fbd/internal/args"
 )
 
-func genIRQEnable(irq *fn.Irq, blk *fn.Block, hFmts *BlockHFormatters, cFmts *BlockCFormatters) {
+func genIRQEnable(irq *fn.Irq, hFmts *BlockHFormatters, cFmts *BlockCFormatters) {
 	acs := irq.EnableAccess
-	addr := acs.StartAddr
-	if !args.CSync.OffsetAddr {
-		addr += blk.StartAddr()
-	}
+	addr := cFmts.addr(acs.StartAddr)
 
 	prefix := "int amba_fbd_" + hFmts.BlockName + "_" + irq.Name
 	params := "amba_fbd_iface_t * const iface"
 	setup := ""
-	addrExpr := fmt.Sprint(addr)
+	addrExpr := addr
 	mask := fmt.Sprintf("0x%x", uint64(1)<<acs.StartBit)
 	if irq.IsArray {
 		params += ", const size_t idx"
@@ -26,7 +21,7 @@ func genIRQEnable(irq *fn.Irq, blk *fn.Block, hFmts *BlockHFormatters, cFmts *Bl
 		setup = fmt.Sprintf(`	if (idx >= %d)
 		return -1;
 	const size_t bit = idx + %d;
-	const uintptr_t addr = %d + bit / %d;
+	const uintptr_t addr = %s + bit / %d;
 	const uint%d_t mask = (uint%[5]d_t)1 << (bit %% %[4]d);
 `, irq.Count, acs.StartBit, addr, acs.RegWidth, busWidth)
 		mask = "mask"
@@ -49,8 +44,8 @@ func genIRQEnable(irq *fn.Irq, blk *fn.Block, hFmts *BlockHFormatters, cFmts *Bl
 		emit("enable", "", read+"\treturn iface->write(iface, addr, data | mask);\n")
 		emit("disable", "", read+"\treturn iface->write(iface, addr, data & ~mask);\n")
 	} else {
-		emit("enable", "", fmt.Sprintf("\treturn iface->write(iface, %d, %s);\n", addr, mask))
-		emit("disable", "", fmt.Sprintf("\treturn iface->write(iface, %d, 0);\n", addr))
+		emit("enable", "", fmt.Sprintf("\treturn iface->write(iface, %s, %s);\n", addr, mask))
+		emit("disable", "", fmt.Sprintf("\treturn iface->write(iface, %s, 0);\n", addr))
 	}
 	emit("is_enabled", ", bool * const enabled", read+fmt.Sprintf(`	*enabled = (data & %s) != 0;
 	return 0;

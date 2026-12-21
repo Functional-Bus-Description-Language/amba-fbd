@@ -37,7 +37,8 @@ begin
     apb_coms_o(0) => com,
 
     cfgs_o => cfgs,
-    sts_i  => cfgs
+    sts_i  => cfgs,
+    low_bits_i => cfgs(0)(14 downto 0)
   );
 
 end architecture;

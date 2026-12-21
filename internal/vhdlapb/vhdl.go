@@ -22,7 +22,7 @@ func Generate(bus *fn.Block, pkgsConsts map[string]*pkg.Package) {
 		log.Fatalf("generate vhdl-apb: %v", err)
 	}
 
-	blocks := utils.CollectBlocks(bus, nil, []string{})
+	blocks := utils.CollectBlocks(bus)
 	utils.ResolveBlockNameConflicts(blocks)
 
 	var wg sync.WaitGroup

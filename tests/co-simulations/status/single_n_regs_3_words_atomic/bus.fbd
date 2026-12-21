@@ -1,4 +1,5 @@
-# Reading the low word captures both upper counters.
-# Reads in increasing address order must return the middle word and final byte from that same snapshot.
+# The low byte of st shares a word with cfg. Reading it captures both upper counters.
+# Reads of the two full remaining words must return the same snapshot.
 main bus
+  cfg config; width = 24; init-value = 1
   st status; width = 72

@@ -4,6 +4,10 @@ import cosim
 def test(main, const, iface):
     blocks = (main.blk0, main.blk1, main.blk1.blk2)
 
+    # blk2's offset of two is relative to blk1 at register four.
+    assert main.start_addr == 0
+    assert tuple(block.start_addr for block in blocks) == (2, 4, 6)
+
     def check_values(expected):
         # Each block must retain its own configuration and mirror it on its status input.
         for i, block in enumerate(blocks):

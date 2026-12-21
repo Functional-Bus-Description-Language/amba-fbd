@@ -2,7 +2,7 @@ module github.com/Functional-Bus-Description-Language/amba-fbd
 
 go 1.26.0
 
-require github.com/Functional-Bus-Description-Language/go-fbdl v0.0.0-20261218105320-e461d1553f2e
+require github.com/Functional-Bus-Description-Language/go-fbdl v0.0.0-20261221083214-3888006ef351
 
 require (
 	github.com/mattn/go-isatty v0.0.24 // indirect

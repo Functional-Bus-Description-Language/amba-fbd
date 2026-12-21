@@ -6,36 +6,32 @@ import (
 
 	"github.com/Functional-Bus-Description-Language/go-fbdl/pkg/fbdl/fn"
 
-	"github.com/Functional-Bus-Description-Language/amba-fbd/internal/args"
 	"github.com/Functional-Bus-Description-Language/amba-fbd/internal/c"
 )
 
-func genProc(p *fn.Proc, blk *fn.Block, hFmts *BlockHFormatters, cFmts *BlockCFormatters) {
-	sig := genProcSignature(p, blk, hFmts)
+func genProc(p *fn.Proc, hFmts *BlockHFormatters, cFmts *BlockCFormatters) {
+	sig := genProcSignature(p, hFmts)
 
 	hFmts.Code += "\n" + sig + ";\n"
 
 	cFmts.Code += fmt.Sprintf("\n%s\n{\n", sig)
 	if len(p.Params) == 0 && len(p.Returns) == 0 {
-		callAddr := *p.CallAddr
-		if !args.CSync.OffsetAddr {
-			callAddr += blk.StartAddr()
-		}
-		cFmts.Code += fmt.Sprintf("\treturn iface->write(iface, %d, 0);\n", callAddr)
+		callAddr := cFmts.addr(*p.CallAddr)
+		cFmts.Code += fmt.Sprintf("\treturn iface->write(iface, %s, 0);\n", callAddr)
 	}
 
 	if len(p.Params) > 0 {
-		genProcParamsAccess(p, blk, cFmts)
+		genProcParamsAccess(p, cFmts)
 	}
 
 	if len(p.Returns) > 0 {
-		genProcReturnsAccess(p, blk, cFmts)
+		genProcReturnsAccess(p, cFmts)
 	}
 
 	cFmts.Code += "};\n"
 }
 
-func genProcSignature(p *fn.Proc, blk *fn.Block, hFmts *BlockHFormatters) string {
+func genProcSignature(p *fn.Proc, hFmts *BlockHFormatters) string {
 	prefix := "int amba_fbd_" + hFmts.BlockName + "_" + p.Name
 
 	params := strings.Builder{}
@@ -56,29 +52,26 @@ func genProcSignature(p *fn.Proc, blk *fn.Block, hFmts *BlockHFormatters) string
 	return prefix + "(" + params.String() + ")"
 }
 
-func genProcParamsAccess(p *fn.Proc, blk *fn.Block, cFmts *BlockCFormatters) {
+func genProcParamsAccess(p *fn.Proc, cFmts *BlockCFormatters) {
 	if p.ParamsBufSize() == 1 {
-		genProcParamsAccessSingleWrite(p, blk, cFmts)
+		genProcParamsAccessSingleWrite(p, cFmts)
 	} else {
-		genProcParamsAccessBlockWrite(p, blk, cFmts)
+		genProcParamsAccessBlockWrite(p, cFmts)
 	}
 }
 
-func genProcParamsAccessSingleWrite(p *fn.Proc, blk *fn.Block, cFmts *BlockCFormatters) {
+func genProcParamsAccessSingleWrite(p *fn.Proc, cFmts *BlockCFormatters) {
 	if p.Delay == nil && len(p.Returns) == 0 {
-		genProcParamsAccessSingleWriteNoDelayNoReturns(p, blk, cFmts)
+		genProcParamsAccessSingleWriteNoDelayNoReturns(p, cFmts)
 	} else {
 		panic("unimplemented")
 	}
 }
 
-func genProcParamsAccessSingleWriteNoDelayNoReturns(p *fn.Proc, blk *fn.Block, cFmts *BlockCFormatters) {
-	callAddr := *p.CallAddr
-	if !args.CSync.OffsetAddr {
-		callAddr += blk.StartAddr()
-	}
+func genProcParamsAccessSingleWriteNoDelayNoReturns(p *fn.Proc, cFmts *BlockCFormatters) {
+	callAddr := cFmts.addr(*p.CallAddr)
 
-	cFmts.Code += fmt.Sprintf("\treturn iface->write(iface, %d, ", callAddr)
+	cFmts.Code += fmt.Sprintf("\treturn iface->write(iface, %s, ", callAddr)
 	for i, p := range p.Params {
 		if i != 0 {
 			cFmts.Code += " | "
@@ -94,16 +87,16 @@ func genProcParamsAccessSingleWriteNoDelayNoReturns(p *fn.Proc, blk *fn.Block, c
 	cFmts.Code += ");\n"
 }
 
-func genProcParamsAccessBlockWrite(p *fn.Proc, blk *fn.Block, cFmts *BlockCFormatters) {
+func genProcParamsAccessBlockWrite(p *fn.Proc, cFmts *BlockCFormatters) {
 	if p.Delay == nil && len(p.Returns) == 0 {
-		genProcParamsAccessBlockWriteNoDelayNoReturns(p, blk, cFmts)
+		genProcParamsAccessBlockWriteNoDelayNoReturns(p, cFmts)
 	} else {
 		panic("unimplemented")
 	}
 }
 
-func genProcParamsAccessBlockWriteNoDelayNoReturns(proc *fn.Proc, blk *fn.Block, cFmts *BlockCFormatters) {
-	cFmts.Code += fmt.Sprintf("\t%s buf[%d] = {0};\n\n", c.WidthToWriteType(blk.Width), proc.ParamsBufSize())
+func genProcParamsAccessBlockWriteNoDelayNoReturns(proc *fn.Proc, cFmts *BlockCFormatters) {
+	cFmts.Code += fmt.Sprintf("\t%s buf[%d] = {0};\n\n", c.WidthToWriteType(busWidth), proc.ParamsBufSize())
 
 	for _, param := range proc.Params {
 		switch acs := param.Access; acs.Type {
@@ -117,34 +110,26 @@ func genProcParamsAccessBlockWriteNoDelayNoReturns(proc *fn.Proc, blk *fn.Block,
 		}
 	}
 
-	startAddr := proc.ParamsStartAddr()
-	if !args.CSync.OffsetAddr {
-		startAddr += blk.StartAddr()
-	}
-
 	cFmts.Code += fmt.Sprintf(
-		"\n\treturn iface->writeb(iface, %d, buf, %d);\n",
-		startAddr, proc.ParamsBufSize(),
+		"\n\treturn iface->writeb(iface, %s, buf, %d);\n",
+		cFmts.addr(proc.ParamsStartAddr()), proc.ParamsBufSize(),
 	)
 }
 
-func genProcReturnsAccess(p *fn.Proc, blk *fn.Block, cFmts *BlockCFormatters) {
+func genProcReturnsAccess(p *fn.Proc, cFmts *BlockCFormatters) {
 	if p.ReturnsBufSize() == 1 {
-		genProcReturnsAccessSingleRead(p, blk, cFmts)
+		genProcReturnsAccessSingleRead(p, cFmts)
 	} else {
-		genProcReturnsAccessBlockRead(p, blk, cFmts)
+		genProcReturnsAccessBlockRead(p, cFmts)
 	}
 }
 
-func genProcReturnsAccessSingleRead(proc *fn.Proc, blk *fn.Block, cFmts *BlockCFormatters) {
-	cFmts.Code += fmt.Sprintf("\t%s _rdata;\n", c.WidthToWriteType(blk.Width))
+func genProcReturnsAccessSingleRead(proc *fn.Proc, cFmts *BlockCFormatters) {
+	cFmts.Code += fmt.Sprintf("\t%s _rdata;\n", c.WidthToWriteType(busWidth))
 
-	exitAddr := *proc.ExitAddr
-	if !args.CSync.OffsetAddr {
-		exitAddr += blk.StartAddr()
-	}
+	exitAddr := cFmts.addr(*proc.ExitAddr)
 
-	cFmts.Code += fmt.Sprintf("\tconst int err = iface->read(%d, &_rdata);\n", exitAddr)
+	cFmts.Code += fmt.Sprintf("\tconst int err = iface->read(iface, %s, &_rdata);\n", exitAddr)
 	cFmts.Code += "\tif (err)\n\t\t return err;\n"
 
 	for _, r := range proc.Returns {
@@ -161,12 +146,8 @@ func genProcReturnsAccessSingleRead(proc *fn.Proc, blk *fn.Block, cFmts *BlockCF
 	cFmts.Code += "\treturn 0;\n"
 }
 
-func genProcReturnsAccessBlockRead(proc *fn.Proc, blk *fn.Block, cFmts *BlockCFormatters) {
+func genProcReturnsAccessBlockRead(proc *fn.Proc, cFmts *BlockCFormatters) {
 	startAddr := proc.ReturnsStartAddr()
-	addr := startAddr
-	if !args.CSync.OffsetAddr {
-		addr += blk.StartAddr()
-	}
 
 	// Rename local variable in case of conflict with return names
 	bufName, countName := "buf", "n"
@@ -178,8 +159,8 @@ func genProcReturnsAccessBlockRead(proc *fn.Proc, blk *fn.Block, cFmts *BlockCFo
 	bufSize := proc.ReturnsBufSize()
 	cFmts.Code += fmt.Sprintf("\t%s %s[%d];\n", c.WidthToWriteType(busWidth), bufName, bufSize)
 	cFmts.Code += fmt.Sprintf(
-		"\tconst int %s = iface->readb(iface, %d, %s, %d);\n",
-		countName, addr, bufName, bufSize,
+		"\tconst int %s = iface->readb(iface, %s, %s, %d);\n",
+		countName, cFmts.addr(startAddr), bufName, bufSize,
 	)
 	cFmts.Code += fmt.Sprintf(`	if (%[1]s < 0)
 		return %[1]s;

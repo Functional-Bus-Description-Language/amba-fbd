@@ -1,6 +1,7 @@
 package vhdlapb
 
 import (
+	"maps"
 	"testing"
 
 	"github.com/Functional-Bus-Description-Language/go-fbdl/pkg/fbdl/types"
@@ -9,6 +10,23 @@ import (
 type testTuple struct {
 	addr types.SingleRange
 	code string
+}
+
+func TestArraySharingRegisters(t *testing.T) {
+	// The array spans two previously assigned fields and an unused register.
+	rm := RegisterMap{}
+	rm.add(types.SingleRange{Start: 1, End: 1}, "a")
+	rm.add(types.SingleRange{Start: 3, End: 4}, "b")
+	rm.add(types.SingleRange{Start: 1, End: 5}, "c")
+	want := RegisterMap{
+		{Start: 1, End: 1}: "ac",
+		{Start: 2, End: 2}: "c",
+		{Start: 3, End: 4}: "bc",
+		{Start: 5, End: 5}: "c",
+	}
+	if !maps.Equal(rm, want) {
+		t.Errorf("got %v, want %v", rm, want)
+	}
 }
 
 func TestEndOverlap(t *testing.T) {

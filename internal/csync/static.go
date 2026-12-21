@@ -6,21 +6,20 @@ import (
 
 	"github.com/Functional-Bus-Description-Language/go-fbdl/pkg/fbdl/fn"
 
-	"github.com/Functional-Bus-Description-Language/amba-fbd/internal/args"
 	"github.com/Functional-Bus-Description-Language/amba-fbd/internal/c"
 	"github.com/Functional-Bus-Description-Language/amba-fbd/internal/utils"
 )
 
-func genStatic(st *fn.Static, blk *fn.Block, hFmts *BlockHFormatters, cFmts *BlockCFormatters) {
+func genStatic(st *fn.Static, hFmts *BlockHFormatters, cFmts *BlockCFormatters) {
 	switch st.Access.Type {
 	case "SingleOneReg":
-		genStaticSingleOneReg(st, blk, hFmts, cFmts)
+		genStaticSingleOneReg(st, hFmts, cFmts)
 	default:
 		panic("unimplemented")
 	}
 }
 
-func genStaticSingleOneReg(st *fn.Static, blk *fn.Block, hFmts *BlockHFormatters, cFmts *BlockCFormatters) {
+func genStaticSingleOneReg(st *fn.Static, hFmts *BlockHFormatters, cFmts *BlockCFormatters) {
 	wTyp := c.WidthToWriteType(st.Width)
 	rTyp := c.WidthToReadType(st.Width)
 
@@ -44,20 +43,17 @@ func genStaticSingleOneReg(st *fn.Static, blk *fn.Block, hFmts *BlockHFormatters
 	)
 
 	acs := st.Access
-	addr := acs.StartAddr
-	if !args.CSync.OffsetAddr {
-		addr += blk.StartAddr()
-	}
+	addr := cFmts.addr(acs.StartAddr)
 
 	cFmts.Code += fmt.Sprintf("%s\n{\n", signature)
 	if readType.Typ() != "ByteArray" && rTyp.Typ() != "ByteArray" {
 		if busWidth == st.Width {
 			cFmts.Code += fmt.Sprintf(
-				"\treturn iface->read(iface, %d, data);\n};\n", addr,
+				"\treturn iface->read(iface, %s, data);\n};\n", addr,
 			)
 		} else {
 			cFmts.Code += fmt.Sprintf(`	%s aux;
-	const int err = iface->read(iface, %d, &aux);
+	const int err = iface->read(iface, %s, &aux);
 	if (err)
 		return err;
 	*data = (aux >> %d) & 0x%x;

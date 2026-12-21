@@ -11,6 +11,10 @@ def test(main, const, iface):
         sts = main.sts.read()
         assert sts == expected, f"sts: got {sts}, want {expected}"
 
+        # The upper 15 bits of the first word mirror the low 15 bits of cfgs[0].
+        assert main.low_bits.addr == main.cfgs.addr
+        assert main.low_bits.read() == expected[0] & 0x7FFF
+
     # A full write must preserve element order across the entire array.
     count = len(main.cfgs)
     maximum = 2**main.cfgs.width - 1
