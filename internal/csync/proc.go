@@ -68,21 +68,25 @@ func genProcParamsAccessSingleWrite(p *fn.Proc, cFmts *BlockCFormatters) {
 	}
 }
 
+func procParamExpr(param *fn.Param) string {
+	switch acs := param.Access; acs.Type {
+	case "SingleOneReg":
+		// Widen before shifting so the result can reach the register's top bit.
+		return fmt.Sprintf("(%s)%s << %d", c.WidthToWriteType(acs.RegWidth), param.Name, acs.StartBit)
+	default:
+		panic("unimplemented")
+	}
+}
+
 func genProcParamsAccessSingleWriteNoDelayNoReturns(p *fn.Proc, cFmts *BlockCFormatters) {
 	callAddr := cFmts.addr(*p.CallAddr)
 
 	cFmts.Code += fmt.Sprintf("\treturn iface->write(iface, %s, ", callAddr)
-	for i, p := range p.Params {
+	for i, param := range p.Params {
 		if i != 0 {
 			cFmts.Code += " | "
 		}
-
-		switch acs := p.Access; acs.Type {
-		case "SingleOneReg":
-			cFmts.Code += fmt.Sprintf("%s << %d", p.Name, acs.StartBit)
-		default:
-			panic("unimplemented")
-		}
+		cFmts.Code += procParamExpr(param)
 	}
 	cFmts.Code += ");\n"
 }
@@ -99,15 +103,8 @@ func genProcParamsAccessBlockWriteNoDelayNoReturns(proc *fn.Proc, cFmts *BlockCF
 	cFmts.Code += fmt.Sprintf("\t%s buf[%d] = {0};\n\n", c.WidthToWriteType(busWidth), proc.ParamsBufSize())
 
 	for _, param := range proc.Params {
-		switch acs := param.Access; acs.Type {
-		case "SingleOneReg":
-			cFmts.Code += fmt.Sprintf(
-				"\tbuf[%d] |= %s << %d;\n",
-				acs.StartAddr-proc.ParamsStartAddr(), param.Name, acs.StartBit,
-			)
-		default:
-			panic("unimplemented")
-		}
+		idx := param.Access.StartAddr - proc.ParamsStartAddr()
+		cFmts.Code += fmt.Sprintf("\tbuf[%d] |= %s;\n", idx, procParamExpr(param))
 	}
 
 	cFmts.Code += fmt.Sprintf(
