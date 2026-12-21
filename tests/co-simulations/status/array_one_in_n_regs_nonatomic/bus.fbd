@@ -1,8 +1,9 @@
 # Each element occupies two words.
-# A non-atomic read must combine the low 32 bits with the two high bits and use a two-word stride between elements.
+# Both partial and full high words must use the same two-word stride.
 main bus
   const
     S0 = 2**34 - 1
     S1 = 2**34 - 2
     S2 = 0
   sts [3]status; width = 34; atomic = false
+  wide [2]status; width = 64; atomic = false

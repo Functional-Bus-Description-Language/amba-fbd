@@ -397,18 +397,8 @@ class StatusArrayOneInNRegs:
         self.width = acs['ItemWidth']
         self.reg_count = acs['RegCount']
 
-        if acs['ItemWidth'] % acs['RegWidth'] == 0:
-            self.regs_per_item = acs['ItemWidth'] % acs['RegWidth']
-        else:
-            self.regs_per_item = int(acs['ItemWidth'] / acs['RegWidth']) + 1
-
-        if acs['ItemWidth'] % acs['RegWidth'] == 0:
-            self.last_reg_mask = calc_mask((acs['RegWidth'] - 1, 0))
-        else:
-            self.last_reg_mask = calc_mask(
-                (acs['ItemWidth'] - (self.regs_per_item - 1) * acs['RegWidth'] - 1, 0)
-            )
-
+        self.regs_per_item = self.reg_count // self.item_count
+        self.last_reg_mask = calc_mask((acs['EndBit'], 0))
         self.block_width = acs['RegWidth']
 
     def __len__(self):

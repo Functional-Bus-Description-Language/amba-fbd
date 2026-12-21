@@ -43,7 +43,8 @@ begin
     apb_coms_i(0) => req,
     apb_coms_o(0) => com,
 
-    sts_i => sts
+    sts_i => sts,
+    wide_i => (0 => x"0123456789ABCDEF", 1 => x"FEDCBA9876543210")
   );
 
 end architecture;
