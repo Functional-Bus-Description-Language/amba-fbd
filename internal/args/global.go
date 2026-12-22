@@ -15,6 +15,7 @@ var (
 func isValidTarget(target string) bool {
 	validTargets := map[string]bool{
 		"c-sync":   true,
+		"html":     true,
 		"json":     true,
 		"python":   true,
 		"vhdl-apb": true,
@@ -31,6 +32,8 @@ func isValidFlag(flag string, target string) bool {
 	switch target {
 	case "c-sync":
 		return isValidFlagCSync(flag)
+	case "html":
+		return isValidFlagHtml(flag)
 	case "json":
 		return isValidFlagJson(flag)
 	case "python":
@@ -50,6 +53,8 @@ func isValidParam(param string, target string) bool {
 	switch target {
 	case "c-sync":
 		return isValidParamCSync(param)
+	case "html":
+		return isValidParamHtml(param)
 	case "json":
 		return isValidParamJson(param)
 	case "python":

@@ -6,6 +6,7 @@ Functional Bus Description Language compiler backend for Advanced Microcontrolle
 
 Supported targets:
 - c-sync - C target with synchronous (blocking) interface functions,
+- html - self-contained interactive HTML register map,
 - json - json target,
 - python - Python target,
 - vhdl-apb - VHDL target for APB.

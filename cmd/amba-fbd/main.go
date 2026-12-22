@@ -9,6 +9,7 @@ import (
 
 	"github.com/Functional-Bus-Description-Language/amba-fbd/internal/args"
 	"github.com/Functional-Bus-Description-Language/amba-fbd/internal/csync"
+	"github.com/Functional-Bus-Description-Language/amba-fbd/internal/html"
 	"github.com/Functional-Bus-Description-Language/amba-fbd/internal/json"
 	"github.com/Functional-Bus-Description-Language/amba-fbd/internal/python"
 	"github.com/Functional-Bus-Description-Language/amba-fbd/internal/vhdlapb"
@@ -42,6 +43,12 @@ func main() {
 	)
 	if err != nil {
 		log.Fatalf("compile: %v", err)
+	}
+
+	if args.Html.Present {
+		if err := html.Generate(bus); err != nil {
+			log.Fatalf("generate HTML: %v", err)
+		}
 	}
 
 	if args.Json.Present {

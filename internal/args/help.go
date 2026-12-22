@@ -10,6 +10,7 @@ Version: %s
 
 Supported targets:
   - c-sync    C target with synchronous (blocking) interface functions,
+  - html      Interactive HTML register map,
   - json      JSON target,
   - python    Python target,
   - vhdl-apb  VHDL target for APB.
@@ -44,6 +45,8 @@ func printTargetHelp(target string) {
 	switch target {
 	case "c-sync":
 		fmt.Print(csyncHelp)
+	case "html":
+		fmt.Print(htmlHelp)
 	case "json":
 		fmt.Print(jsonHelp)
 	case "python":

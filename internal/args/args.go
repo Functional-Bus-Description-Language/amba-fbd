@@ -121,12 +121,13 @@ func Parse() {
 		MainBus = "main"
 	}
 
-	if !CSync.Present && !Json.Present && !Python.Present && !VhdlApb.Present {
+	if !CSync.Present && !Html.Present && !Json.Present && !Python.Present && !VhdlApb.Present {
 		fmt.Println("no target specified, run 'amba-fbd -help' to check valid targets")
 		os.Exit(1)
 	}
 
 	postprocessCSync()
+	postprocessHtml()
 	postprocessJson()
 	postprocessPython()
 	postprocessVhdlApb()
@@ -136,6 +137,8 @@ func setTarget(t string) {
 	switch t {
 	case "c-sync":
 		CSync.Present = true
+	case "html":
+		Html.Present = true
 	case "json":
 		Json.Present = true
 	case "python":
@@ -164,6 +167,8 @@ func setParam(arg string) {
 	switch target {
 	case "c-sync":
 		setParamCSync(arg)
+	case "html":
+		setParamHtml(arg)
 	case "json":
 		setParamJson(arg)
 	case "python":
