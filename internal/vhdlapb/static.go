@@ -7,33 +7,20 @@ import (
 )
 
 func genStatic(st *fn.Static, fmts *BlockEntityFormatters) {
-	if st.IsArray {
+	acs := st.Access
+	if acs.Type != "SingleOneReg" {
 		panic("unimplemented")
-	} else {
-		genStaticSingle(st, fmts)
 	}
-}
 
-func genStaticSingle(st *fn.Static, fmts *BlockEntityFormatters) {
+	value := initLiteral(st.InitValue, st.Width)
 	fmts.EntityFunctionalPorts += fmt.Sprintf(
 		";\n  %s_o : out std_logic_vector(%d downto 0) := %s",
-		st.Name, st.Width-1, string(st.InitValue),
+		st.Name, st.Width-1, value,
 	)
-
-	switch st.Access.Type {
-	case "SingleOneReg":
-		genStaticSingleOneReg(st, fmts)
-	default:
-		panic("unimplemented")
-	}
-}
-
-func genStaticSingleOneReg(st *fn.Static, fmts *BlockEntityFormatters) {
-	acs := st.Access
 
 	code := fmt.Sprintf(
 		"    apb_com.rdata(%d downto %d) <= %s; -- %s\n",
-		acs.EndBit, acs.StartBit, string(st.InitValue), st.Name,
+		acs.EndBit, acs.StartBit, value, st.Name,
 	)
 	fmts.RegistersAccess.add(acs.AddrRange(), code)
 }

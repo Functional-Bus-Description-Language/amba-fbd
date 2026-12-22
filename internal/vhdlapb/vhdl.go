@@ -7,12 +7,21 @@ import (
 
 	"github.com/Functional-Bus-Description-Language/go-fbdl/pkg/fbdl/fn"
 	"github.com/Functional-Bus-Description-Language/go-fbdl/pkg/fbdl/pkg"
+	"github.com/Functional-Bus-Description-Language/go-fbdl/pkg/fbdl/types"
 
 	"github.com/Functional-Bus-Description-Language/amba-fbd/internal/args"
 	"github.com/Functional-Bus-Description-Language/amba-fbd/internal/utils"
 )
 
 var busWidth int64
+
+func initLiteral(value types.BitStr, width int64) types.BitStr {
+	// go-fbdl's Extend cannot pad octal literals directly.
+	if value.IsOctal() && value.BitWidth() < width {
+		value = value.ToBin()
+	}
+	return value.Extend(width)
+}
 
 func Generate(bus *fn.Block, pkgsConsts map[string]*pkg.Package) {
 	busWidth = bus.Width

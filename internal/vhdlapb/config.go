@@ -21,7 +21,7 @@ func genConfigArray(cfg *fn.Config, fmts *BlockEntityFormatters) {
 		cfg.Name, cfg.Count-1, cfg.Width-1,
 	)
 	if cfg.InitValue != "" {
-		port += fmt.Sprintf(" := (others => %s)", cfg.InitValue.Extend(cfg.Width))
+		port += fmt.Sprintf(" := (others => %s)", initLiteral(cfg.InitValue, cfg.Width))
 	}
 	fmts.EntityFunctionalPorts += port
 
@@ -42,7 +42,7 @@ func genConfigArray(cfg *fn.Config, fmts *BlockEntityFormatters) {
 func genConfigSingle(cfg *fn.Config, fmts *BlockEntityFormatters) {
 	dflt := ""
 	if cfg.InitValue != "" {
-		dflt = fmt.Sprintf(" := %s", cfg.InitValue.Extend(cfg.Width))
+		dflt = fmt.Sprintf(" := %s", initLiteral(cfg.InitValue, cfg.Width))
 	}
 
 	fmts.EntityFunctionalPorts += fmt.Sprintf(

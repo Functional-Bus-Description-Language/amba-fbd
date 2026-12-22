@@ -1,0 +1,9 @@
+# Each static occupies the low byte of a word. The writable field and
+# its live status use the remaining 24 bits.
+main bus
+  revision static; width = 8; init-value = x"A"
+  tag static; width = 8; init-value = o"75"
+  cfg config; width = 16; init-value = o"7"
+  flags mask; width = 16; init-value = o"1"
+  cfg_hi status; width = 8
+  flags_hi status; width = 8

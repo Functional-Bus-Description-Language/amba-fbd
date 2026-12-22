@@ -21,7 +21,7 @@ func genMaskArray(mask *fn.Mask, fmts *BlockEntityFormatters) {
 func genMaskSingle(mask *fn.Mask, fmts *BlockEntityFormatters) {
 	dflt := ""
 	if mask.InitValue != "" {
-		dflt = fmt.Sprintf(" := %s", mask.InitValue.Extend(mask.Width))
+		dflt = fmt.Sprintf(" := %s", initLiteral(mask.InitValue, mask.Width))
 	}
 
 	fmts.EntityFunctionalPorts += fmt.Sprintf(
